@@ -7,5 +7,6 @@ interface NextAuthProviderProps {
 }
 
 export const NextAuthProvider = ({ children }: NextAuthProviderProps) => {
-  return <SessionProvider>{children}</SessionProvider>
+  // Each poll renews an access token that is about to expire (see `auth.ts`)
+  return <SessionProvider refetchInterval={4 * 60}>{children}</SessionProvider>
 }

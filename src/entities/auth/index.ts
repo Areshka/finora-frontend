@@ -8,3 +8,4 @@ export { ResendVerification } from './ui/resend-verification'
 export { VerifyCode } from './ui/verify-code'
 
 export * from './api/api'
+export * from './api/session'

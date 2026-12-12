@@ -1,15 +1,15 @@
 import { ApiError, client, type ApiType } from '@/shared/services/api'
 
 import { users } from './mock-data'
-import { generateTokens, verifyToken } from './mock-jwt'
+import { generateTokens } from './mock-jwt'
 
-export interface LoginApi {
-  body: { email: string; password: string }
-  headers?: any
-}
+type SignInEndpoint = ApiType<'/api/v1/auth/sign-in', 'post'>
 type SignUpEndpoint = ApiType<'/api/v1/auth/sign-up', 'post'>
 type VerifyEmailEndpoint = ApiType<'/api/v1/auth/verify-email', 'post'>
 
+export interface LoginApi {
+  body: NonNullable<SignInEndpoint['Body']>
+}
 export interface CreateAccountApi {
   body: NonNullable<SignUpEndpoint['Body']>
 }
@@ -32,34 +32,18 @@ export interface ResetPasswordApi {
   body: { email: string; newPassword: string; confirmPassword: string; token: string }
   headers?: any
 }
-export interface RefreshTokenApi {
-  body: { refreshToken: string }
-}
-
-export const login = async (params: LoginApi) => {
-  console.log('login:', params.body)
-
-  const user = users.find(
-    (u) => u.email === params.body.email.toLocaleLowerCase() && u.password === params.body.password,
-  )
-
-  if (!user) {
-    throw new ApiError({ error: 'Invalid email or password' })
-  }
-
-  const tokens = await generateTokens(user)
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
-}
 
 // The client middleware throws `ApiError` for every failed response
 const requireData = <TData>(data: TData | undefined): TData => {
   if (!data) throw new Error('The API returned an empty response')
 
   return data
+}
+
+export const login = async ({ body }: LoginApi) => {
+  const { data } = await client.POST('/api/v1/auth/sign-in', { body })
+
+  return requireData(data)
 }
 
 export const createAccount = async ({ body }: CreateAccountApi) => {
@@ -136,24 +120,6 @@ export const resetPassword = async (params: ResetPasswordApi) => {
   }
 
   const tokens = await generateTokens(users[userIndex])
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
-}
-
-export const refreshToken = async (params: RefreshTokenApi) => {
-  console.log('refreshToken:', params.body)
-
-  const decoded = await verifyToken(params.body.refreshToken)
-  const user = users.find((u) => u.id === decoded.id)
-
-  if (!user) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  const tokens = await generateTokens(user)
 
   return Promise.resolve({
     accessToken: tokens.accessToken,

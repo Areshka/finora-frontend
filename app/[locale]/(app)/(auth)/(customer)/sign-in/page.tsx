@@ -1,30 +1,18 @@
-import { Metadata } from 'next'
+import { defineMessage } from '@formatjs/intl'
 
 import { SignIn } from '@/views/auth/sign-in'
 
-const title = 'Sign In'
-const description =
-  'Log in to your account to manage properties, view listings, and handle tenant communications.'
-const pageUrl = '/sign-in'
+import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: pageUrl,
-  },
-  openGraph: {
-    locale: 'en_EN',
-    type: 'website',
-    title: `${title} - Finora`,
-    description,
-    url: pageUrl,
-    siteName: 'Finora',
-  },
-}
+export const generateMetadata = createPageMetadata({
+  url: '/sign-in',
+  title: defineMessage({ id: 'meta.signIn.title', defaultMessage: 'Sign In' }),
+  description: defineMessage({
+    id: 'meta.signIn.description',
+    defaultMessage: 'Sign in to your account.',
+  }),
+})
 
-const Page = () => {
-  return <SignIn />
-}
+const SignInPage = () => <SignIn />
 
-export default Page
+export default SignInPage

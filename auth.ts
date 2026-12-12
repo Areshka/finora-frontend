@@ -4,8 +4,13 @@ import { JWT } from 'next-auth/jwt'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { z } from 'zod'
 
-import type { AccessTokenData, UpdateAuthSession } from '@/entities/auth'
-import { isExpiredToken } from '@/entities/auth/lib/utils'
+import {
+  type AccessTokenData,
+  endSession,
+  isExpiredToken,
+  renewSession,
+  type UpdateAuthSession,
+} from '@/entities/auth'
 
 import { env } from '@/shared/env'
 
@@ -48,29 +53,28 @@ const normalizeJwtToken = (token: string, refreshToken?: string) => {
   }
 }
 
-const refreshJWTToken = async (token: JWT): Promise<JWT> => {
-  try {
-    // TODO: connect to API
+// Longer than the pause between the session polls, so the token is renewed before it expires
+const RENEW_AHEAD_SECONDS = 5 * 60
 
-    const { data } = await new Promise<{
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      data: { access_token: string; refresh_token: string }
-    }>((resolve, reject) => {
-      reject(new Error('Not implemented'))
-      // resolve({ data: { access_token: 'new_access_token', refresh_token: 'new_refresh_token' } })
-    })
+const sessionOver = (token: JWT): JWT => ({ ...token, error: 'ExpiredAccessToken' })
 
-    return {
-      ...token,
-      ...normalizeJwtToken(data.access_token, data.refresh_token),
-    }
-  } catch (error) {
-    console.error(error)
-    return {
-      ...token,
-      error: 'ExpiredAccessToken',
-    }
+const renewIfDue = async (token: JWT): Promise<JWT> => {
+  const exp = token.accessTokenData?.exp
+
+  if (!exp || token.error || !isExpiredToken(exp - RENEW_AHEAD_SECONDS)) return token
+
+  if (!token.refreshToken) {
+    return isExpiredToken(exp) ? sessionOver(token) : token
   }
+
+  const result = await renewSession(token.refreshToken)
+
+  if (result.status === 'renewed') {
+    return { ...token, ...normalizeJwtToken(result.accessToken, result.refreshToken) }
+  }
+
+  // When the API cannot be reached the token stays as it is and the next poll tries again
+  return result.status === 'ended' ? sessionOver(token) : token
 }
 
 /**
@@ -111,7 +115,7 @@ export const authConfig = {
     }),
   ],
   callbacks: {
-    jwt: ({ token, user, trigger, session }) => {
+    jwt: async ({ token, user, trigger, session }) => {
       let newToken = { ...token }
 
       // Executed when the update method is called
@@ -122,6 +126,7 @@ export const authConfig = {
           newToken = {
             ...newToken,
             ...normalizeJwtToken(newSession.accessToken, newSession.refreshToken),
+            error: undefined,
           }
         }
       }
@@ -133,32 +138,26 @@ export const authConfig = {
           accessToken: user.accessToken,
           accessTokenData: user.accessTokenData,
           refreshToken: user.refreshToken,
+          error: undefined,
         }
       }
 
-      // Check if session token is expired
-      if (newToken.accessTokenData) {
-        const expirationTimestamp = newToken.accessTokenData.exp
-
-        if (isExpiredToken(expirationTimestamp)) {
-          if (newToken.refreshToken) {
-            return refreshJWTToken(newToken)
-          }
-
-          return {
-            ...token,
-            error: 'ExpiredAccessToken',
-          }
-        }
-      }
-
-      return newToken
+      return renewIfDue(newToken)
     },
     session: ({ session, token }) => {
       session.accessToken = token.accessToken
       session.accessTokenData = token.accessTokenData
+      session.error = token.error
 
       return session
+    },
+  },
+  events: {
+    // Runs on the server for every way of signing out
+    signOut: async ({ token }) => {
+      if (token?.refreshToken) {
+        await endSession(token.refreshToken)
+      }
     },
   },
 } satisfies NextAuthOptions
