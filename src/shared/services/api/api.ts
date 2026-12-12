@@ -68,7 +68,7 @@ export const setAuthorization = (accessToken: string) =>
     : {}
 
 const createApiClient = () => {
-  const baseUrl = env.APP_URL
+  const baseUrl = env.API_URL
   const client = createClient<paths>({
     baseUrl,
     querySerializer,

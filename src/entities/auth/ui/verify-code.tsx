@@ -1,7 +1,7 @@
 'use client'
 
 import { useIntl } from 'react-intl'
-import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp'
+import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { ReactNode } from 'react'
 import { UseFormReturn } from 'react-hook-form'
 
@@ -65,7 +65,7 @@ export const VerifyCode = ({
               name="verifyCode"
               render={({ field }) => (
                 <FormItem>
-                  <InputOTP {...field} maxLength={6} pattern={REGEXP_ONLY_DIGITS_AND_CHARS}>
+                  <InputOTP {...field} maxLength={6} pattern={REGEXP_ONLY_DIGITS}>
                     <OTPInputGroup />
                   </InputOTP>
                   <FormMessage />

@@ -22,6 +22,19 @@ const messages = defineMessages({
   number: { id: 'validation.number', defaultMessage: 'At least 1 number' },
   lowercase: { id: 'validation.lowercase', defaultMessage: 'At least 1 lowercase letter' },
   uppercase: { id: 'validation.uppercase', defaultMessage: 'At least 1 uppercase letter' },
+  // Messages the API sends
+  emailTaken: { id: 'api.emailTaken', defaultMessage: 'This email is already registered' },
+  codeInvalid: { id: 'api.codeInvalid', defaultMessage: 'The code is wrong or no longer valid' },
+  emailNotSent: {
+    id: 'api.emailNotSent',
+    defaultMessage: 'Email could not be sent. Please try again later',
+  },
+  unauthorized: { id: 'api.unauthorized', defaultMessage: 'Unauthorized' },
+  serverError: { id: 'api.serverError', defaultMessage: 'Internal server error' },
+  tooManyRequests: {
+    id: 'api.tooManyRequests',
+    defaultMessage: 'You sent too many requests. Please wait a while then try again',
+  },
 })
 
 /**

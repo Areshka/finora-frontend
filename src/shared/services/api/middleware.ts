@@ -7,6 +7,14 @@ import { env } from '@/shared/env'
 import { ApiError, isApiError } from '@/shared/services/api'
 
 export const middleware: Middleware = {
+  // The API writes its emails in the language of the screen, not in the browser's preference
+  onRequest: ({ request }) => {
+    if (env.IS_BROWSER) {
+      request.headers.set('Accept-Language', document.documentElement.lang)
+    }
+
+    return request
+  },
   onResponse: async ({ response }) => {
     if (response.ok) return response
 

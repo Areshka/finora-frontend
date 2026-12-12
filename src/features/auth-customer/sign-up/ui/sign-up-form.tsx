@@ -60,7 +60,7 @@ export const SignUpForm = ({ isPending: isControlledPending, onSuccess }: SignUp
             name="phoneNumber"
             render={({ field }) => (
               <FormItem className="flex flex-col gap-1.5 w-full">
-                <FormLabel required>
+                <FormLabel>
                   {intl.formatMessage({ id: 'common.phone', defaultMessage: 'Phone' })}
                 </FormLabel>
                 <FormControl>
@@ -117,7 +117,13 @@ export const SignUpForm = ({ isPending: isControlledPending, onSuccess }: SignUp
                 </FormControl>
                 <FormLabel className="flex items-center gap-1">
                   {intl.formatMessage({ id: 'auth.agreeTo', defaultMessage: 'I agree to the' })}
-                  <Link href="/terms-and-conditions" variant="body5" weight="medium">
+                  {/* A new tab, so the filled form is not lost */}
+                  <Link
+                    href="/terms-and-conditions"
+                    target="_blank"
+                    variant="body5"
+                    weight="medium"
+                  >
                     {' '}
                     {intl.formatMessage({
                       id: 'auth.terms',

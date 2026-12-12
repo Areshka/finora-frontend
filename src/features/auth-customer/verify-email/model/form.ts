@@ -47,7 +47,10 @@ export const useVerifyEmailForm = ({ accessToken, onSuccess }: UseVerifyEmailFor
 
       await onSuccess(data)
     } catch (error) {
-      handleFormError(error)
+      // The API calls the field `code`, the form `verifyCode`
+      handleFormError(error, {
+        onFormFieldError: (_field, message) => form.setError('verifyCode', { message }),
+      })
     }
   })
 
