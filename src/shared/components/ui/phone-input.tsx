@@ -1,7 +1,10 @@
 import { CheckIcon, ChevronsUpDown, Phone } from 'lucide-react'
 import * as React from 'react'
+import { useIntl } from 'react-intl'
 import * as RPNInput from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
+import enLabels from 'react-phone-number-input/locale/en.json'
+import ukLabels from 'react-phone-number-input/locale/ua.json'
 
 import { cn } from '@/shared/lib/utils'
 
@@ -39,9 +42,13 @@ const PhoneInput = ({
 }: PhoneInputProps & {
   ref?: React.Ref<React.ComponentRef<typeof RPNInput.default>>
 }) => {
+  const { locale } = useIntl()
+
   return (
     <RPNInput.default
       ref={ref}
+      // The library calls Ukrainian `ua`
+      labels={locale === 'uk' ? ukLabels : enLabels}
       className={cn('flex', className)}
       flagComponent={FlagComponent}
       countrySelectComponent={(props) => (
@@ -119,6 +126,7 @@ const CountrySelect = ({
   isHideSelectCountry,
   testID,
 }: CountrySelectProps) => {
+  const intl = useIntl()
   const triggerClassName = cn(
     size === 'sm' ? 'h-10' : 'h-12',
     'flex gap-1 rounded-e-none rounded-s-theme-lg px-3 border-r-0 focus:z-10',
@@ -160,11 +168,19 @@ const CountrySelect = ({
       <PopoverContent align="start" className="w-[300px] p-0">
         <Command>
           <CommandInput
-            placeholder="Search country..."
+            placeholder={intl.formatMessage({
+              id: 'phone.searchCountry',
+              defaultMessage: 'Search country...',
+            })}
             data-testid={testID ? `${testID}-country-search` : undefined}
           />
           <CommandList className="max-h-60 md:max-h-72">
-            <CommandEmpty>No country found.</CommandEmpty>
+            <CommandEmpty>
+              {intl.formatMessage({
+                id: 'phone.noCountry',
+                defaultMessage: 'No country found.',
+              })}
+            </CommandEmpty>
             <CommandGroup className="max-h-none overflow-visible">
               {countryList.map(({ value, label }) =>
                 value ? (

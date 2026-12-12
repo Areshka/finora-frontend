@@ -1,4 +1,4 @@
-import { ApiError } from '@/shared/services/api'
+import { ApiError, client, type ApiType } from '@/shared/services/api'
 
 import { users } from './mock-data'
 import { generateTokens, verifyToken } from './mock-jwt'
@@ -7,16 +7,18 @@ export interface LoginApi {
   body: { email: string; password: string }
   headers?: any
 }
+type SignUpEndpoint = ApiType<'/api/v1/auth/sign-up', 'post'>
+type VerifyEmailEndpoint = ApiType<'/api/v1/auth/verify-email', 'post'>
+
 export interface CreateAccountApi {
-  body: { email: string; password: string; phoneNumber: string; confirmPassword: string }
-  headers?: any
+  body: NonNullable<SignUpEndpoint['Body']>
 }
 export interface VerifyEmailApi {
-  headers: { Authorization?: string }
-  body: { code: string }
+  headers: Record<string, string | undefined>
+  body: NonNullable<VerifyEmailEndpoint['Body']>
 }
 export interface ResendVerificationCodeApi {
-  headers?: any
+  headers: Record<string, string | undefined>
 }
 export interface ForgotPasswordApi {
   body: { email: string }
@@ -53,66 +55,27 @@ export const login = async (params: LoginApi) => {
   })
 }
 
-export const createAccount = async (params: CreateAccountApi) => {
-  console.log('createAccount:', params.body)
+// The client middleware throws `ApiError` for every failed response
+const requireData = <TData>(data: TData | undefined): TData => {
+  if (!data) throw new Error('The API returned an empty response')
 
-  const existingUser = users.find((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (existingUser) {
-    throw new ApiError({ error: 'User already exists' })
-  }
-
-  const newUser = {
-    id: String(users.length + 1),
-    email: params.body.email,
-    password: params.body.password,
-    confirmed: false,
-    type: 'user' as const,
-  }
-
-  users.push(newUser)
-  const tokens = await generateTokens(newUser)
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+  return data
 }
 
-export const verifyEmail = async (params: VerifyEmailApi) => {
-  console.log('verifyEmail:', params.body)
+export const createAccount = async ({ body }: CreateAccountApi) => {
+  const { data } = await client.POST('/api/v1/auth/sign-up', { body })
 
-  const token = params.headers?.Authorization?.replace('Bearer ', '')
-
-  if (!token) {
-    throw new ApiError({ error: 'No token provided' })
-  }
-
-  if (params.body.code !== '123456') {
-    throw new ApiError({ error: 'Invalid verification code' })
-  }
-
-  const decoded = await verifyToken(token)
-  const userIndex = users.findIndex((u) => u.id === decoded.id)
-
-  if (!users[userIndex]) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  users[userIndex] = { ...users[userIndex], confirmed: true }
-
-  const tokens = await generateTokens(users[userIndex])
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+  return requireData(data)
 }
 
-export const resendVerificationCode = (params: ResendVerificationCodeApi) => {
-  console.log('resendVerificationCode:', params)
+export const verifyEmail = async ({ body, headers }: VerifyEmailApi) => {
+  const { data } = await client.POST('/api/v1/auth/verify-email', { body, headers })
 
-  return Promise.resolve()
+  return requireData(data)
+}
+
+export const resendVerificationCode = async ({ headers }: ResendVerificationCodeApi) => {
+  await client.POST('/api/v1/auth/resend-verification-code', { headers })
 }
 
 export const forgotPassword = (params: ForgotPasswordApi) => {

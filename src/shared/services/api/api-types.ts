@@ -247,9 +247,11 @@ export interface components {
         SignUpRequest: {
             /** Format: email */
             email: string;
-            phoneNumber: string;
+            phoneNumber?: string;
             password: unknown & unknown & unknown;
             confirmPassword: string;
+            /** @constant */
+            terms: true;
         };
         VerifyEmailRequest: {
             code: string;
@@ -284,7 +286,7 @@ export interface components {
                 email: string;
                 firstName: string | null;
                 lastName: string | null;
-                phoneNumber: string;
+                phoneNumber: string | null;
                 avatar: string | null;
                 createdAt: string;
                 updatedAt: string;
@@ -413,7 +415,10 @@ export interface operations {
     AuthController_signUp: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Language of the email: `en`, otherwise Ukrainian */
+                "Accept-Language"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -429,6 +434,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokensResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             422: {
@@ -483,7 +496,10 @@ export interface operations {
     AuthController_resendVerificationCode: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Language of the email: `en`, otherwise Ukrainian */
+                "Accept-Language"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -504,6 +520,14 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

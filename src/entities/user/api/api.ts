@@ -20,7 +20,7 @@ export interface GetUserApi {
       email: string
       firstName: string | null
       lastName: string | null
-      phoneNumber: string
+      phoneNumber: string | null
       createdAt: unknown
       updatedAt: unknown
       avatar: string | null
