@@ -62,6 +62,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps['theme']}
       className="toaster group"
       expand={false}
+      // At the bottom it would cover the submit button of a narrow form column
+      position="top-right"
       // Remove default styling since we're using custom components
       toastOptions={{
         unstyled: true,
