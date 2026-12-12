@@ -30,6 +30,15 @@ const messages = defineMessages({
     defaultMessage: 'Email could not be sent. Please try again later',
   },
   unauthorized: { id: 'api.unauthorized', defaultMessage: 'Unauthorized' },
+  wrongCredentials: { id: 'api.wrongCredentials', defaultMessage: 'Wrong email or password' },
+  signInPaused: {
+    id: 'api.signInPaused',
+    defaultMessage: 'Too many wrong passwords. Try again in 15 minutes',
+  },
+  tooManyCodes: {
+    id: 'api.tooManyCodes',
+    defaultMessage: 'Too many codes today. Try again tomorrow',
+  },
   serverError: { id: 'api.serverError', defaultMessage: 'Internal server error' },
   tooManyRequests: {
     id: 'api.tooManyRequests',

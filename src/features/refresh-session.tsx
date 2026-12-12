@@ -4,8 +4,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
-import { isExpiredToken } from '@/entities/auth/lib/utils'
-
 export const RefreshSession = () => {
   const { data, status } = useSession()
   const router = useRouter()
@@ -13,10 +11,8 @@ export const RefreshSession = () => {
 
   useEffect(() => {
     if (isAuthenticated && data) {
-      const { exp } = data.accessTokenData ?? {}
-      const isSessionError = data.error === 'ExpiredAccessToken'
-
-      if (isSessionError || isExpiredToken(exp)) {
+      // Set only when the API refused to renew the session
+      if (data.error === 'ExpiredAccessToken') {
         router.push('/session-is-over')
       }
     }

@@ -3,7 +3,6 @@ import { i18nRouter } from 'next-i18n-router'
 import { NextResponse } from 'next/server'
 
 import { i18nConfig } from '@/shared/services/intl/i18n.config'
-import { isExpiredToken } from '@/entities/auth/lib/utils'
 
 const delocalizePathname = (pathname: string): string => {
   const { locales } = i18nConfig
@@ -78,16 +77,9 @@ export default withAuth(
       return i18nRouterResponse
     }
 
-    if (isProtectedPage(normalizePath)) {
-      const isSessionExpired = isAuthenticated && isExpiredToken(accessTokenData.exp)
-
-      if (isSessionExpired) {
-        return redirect(req.url, '/session-is-over')
-      }
-
-      if (!isAuthenticated) {
-        return redirect(req.url, '/sign-in')
-      }
+    // An expired access token is not a reason to leave: the page renews it
+    if (isProtectedPage(normalizePath) && !isAuthenticated) {
+      return redirect(req.url, '/sign-in')
     }
 
     if (

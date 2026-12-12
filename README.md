@@ -41,7 +41,7 @@ Signing in, registration and the account page need the backend API, expected on 
 | `NEXTAUTH_URL`                     | Address NextAuth uses for callbacks      |
 | `NEXTAUTH_SECRET`                  | Session encryption secret                |
 
-`.env.example` holds a placeholder secret. Generate a real one for any deployed environment:
+`.env.example` leaves `NEXTAUTH_SECRET` empty. Set your own, a different one for every deployed environment:
 
 ```bash
 openssl rand -base64 32
