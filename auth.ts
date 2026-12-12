@@ -77,7 +77,8 @@ const refreshJWTToken = async (token: JWT): Promise<JWT> => {
  * Config for NextAuth.js
  */
 export const authConfig = {
-  secret: env.NEXTAUTH_SECRET ?? 'aksdjalksjdlj1oj21l3kj1lk2j3lkjlk',
+  // No fallback: without the variable a production build refuses to sign sessions
+  secret: env.NEXTAUTH_SECRET,
   session: {
     strategy: 'jwt',
   },
