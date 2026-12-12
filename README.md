@@ -78,7 +78,7 @@ pnpm e2e --project=chromium
 
 ### API types
 
-`pnpm generate:api-types` reads `../api/swagger/v1/swagger.yaml`, so it expects the backend repository in a sibling `api` directory. Do not edit `src/shared/services/api/api-types.ts` by hand.
+`pnpm generate:api-types` reads `../finora-backend/openapi.json`, so it expects the backend repository next to this one. Refresh that file first with `pnpm generate:openapi` in the backend. Do not edit `src/shared/services/api/api-types.ts` by hand.
 
 ## Project structure
 
