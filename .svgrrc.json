@@ -1,0 +1,27 @@
+{
+  "svgoConfig": {
+    "plugins": [
+      {
+        "name": "preset-default",
+        "params": {
+          "overrides": {
+            "inlineStyles": {
+              "onlyMatchedOnce": false
+            },
+            "removeViewBox": false
+          }
+        }
+      },
+      {
+        "name": "prefixIds",
+        "active": true,
+        "params": {
+          "prefix": {
+            "delim": "__",
+            "prefix": "svgid"
+          }
+        }
+      }
+    ]
+  }
+}
