@@ -1,30 +1,49 @@
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
 import { ResetPasswordFormValues } from '@/features/auth/reset-password'
 
-import { resetPassword } from '@/entities/auth'
+import {
+  clearPasswordReset,
+  PASSWORD_RESET_EXPIRED,
+  readPasswordReset,
+  resetPassword,
+} from '@/entities/auth'
+
+import { ApiError } from '@/shared/services/api'
 
 export const useResetPassword = () => {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const email = searchParams.get('email') ?? ''
-  const token = searchParams.get('token') ?? ''
+
+  // Opened without a confirmed code: there is nothing to reset yet
+  useEffect(() => {
+    if (!readPasswordReset()) router.replace('/forgot-password')
+  }, [router])
+
+  const restart = () => {
+    clearPasswordReset()
+    router.push('/forgot-password')
+  }
 
   const handleSuccess = async (values: ResetPasswordFormValues) => {
-    await resetPassword({
-      body: {
-        email,
-        token,
-        ...values,
-      },
-    })
+    const reset = readPasswordReset()
 
+    if (!reset) return restart()
+
+    try {
+      await resetPassword({ body: { ...reset, ...values } })
+    } catch (error) {
+      if (error instanceof ApiError && error.error === PASSWORD_RESET_EXPIRED) restart()
+
+      // The form tells the person what went wrong
+      throw error
+    }
+
+    clearPasswordReset()
     router.push('/reset-password/success')
   }
 
   return {
-    email,
-    token,
     handleSuccess,
   }
 }

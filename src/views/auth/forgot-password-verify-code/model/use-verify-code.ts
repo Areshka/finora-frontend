@@ -1,32 +1,24 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 
-import { forgotPassword, resetPasswordVerify } from '@/entities/auth'
+import { forgotPassword, resetPasswordVerify, savePasswordReset } from '@/entities/auth'
 
 export const useVerifyCode = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const email = searchParams.get('email') ?? ''
 
-  const handleSuccess = async (verifyCode: string) => {
-    const data = await resetPasswordVerify({
-      body: {
-        code: verifyCode,
-        email: decodeURIComponent(email),
-      },
-    })
+  const handleSuccess = async (code: string) => {
+    const { token } = await resetPasswordVerify({ body: { email, code } })
 
-    router.refresh()
-    router.push(`/reset-password?email=${encodeURIComponent(email)}&token=${data.token}`)
+    savePasswordReset({ email, token })
+    router.push('/reset-password')
   }
 
   const handleResend = async () => {
-    await forgotPassword({
-      body: { email: decodeURIComponent(email) },
-    })
+    await forgotPassword({ body: { email } })
   }
 
   return {
-    email,
     handleSuccess,
     handleResend,
   }

@@ -34,13 +34,13 @@ export const useForgotPasswordForm = ({ onSuccess }: UseForgotPasswordFormProps)
   const handleFormError = useHandleFormError(form.setError)
 
   const handleSubmit = form.handleSubmit(async (values: ForgotPasswordFormValues) => {
-    try {
-      startTransition(async () => {
+    startTransition(async () => {
+      try {
         await onSuccess(values.email)
-      })
-    } catch (error) {
-      handleFormError(error)
-    }
+      } catch (error) {
+        handleFormError(error)
+      }
+    })
   })
 
   return { form, isPending, handleSubmit }

@@ -3,43 +3,21 @@
  * Needs the API (`../finora-backend`: docker:deps, db:migrate, start) and `pnpm dev` or `start`
  * with the `NEXTAUTH_SECRET` from `.env`.
  */
-import { existsSync } from 'fs'
+import { expect, test } from '@playwright/test'
 
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { decode, encode, type JWT } from 'next-auth/jwt'
-
-import { enterCode, latestMail, newEmail, PASSWORD, signUp } from '../helpers/auth'
+import {
+  confirm,
+  expireAccessToken,
+  hasSession,
+  newEmail,
+  PASSWORD,
+  readSession,
+  register,
+  signIn,
+  signOut,
+} from '../helpers/auth'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'
-const COOKIE = 'next-auth.session-token'
-// Run from the repository root, as `pnpm e2e` does
-if (existsSync('.env')) process.loadEnvFile('.env')
-
-const secret = process.env.NEXTAUTH_SECRET ?? ''
-
-/** The web app keeps both tokens in its encrypted cookie. */
-const readSession = async (context: BrowserContext): Promise<JWT> => {
-  const cookie = (await context.cookies()).find(({ name }) => name === COOKIE)
-
-  return (await decode({ token: cookie?.value, secret }))!
-}
-
-const writeSession = async (context: BrowserContext, session: JWT) => {
-  const cookie = (await context.cookies()).find(({ name }) => name === COOKIE)!
-  await context.addCookies([{ ...cookie, value: await encode({ token: session, secret }) }])
-}
-
-/** As if the 15 minutes of the access token had passed. */
-const expireAccessToken = async (context: BrowserContext, refreshToken?: string) => {
-  const session = await readSession(context)
-  const data = session.accessTokenData as { exp: number }
-
-  await writeSession(context, {
-    ...session,
-    accessTokenData: { ...data, exp: Math.floor(Date.now() / 1000) - 60 },
-    ...(refreshToken ? { refreshToken } : {}),
-  })
-}
 
 const renewStatus = async (refreshToken: unknown): Promise<number> =>
   (
@@ -49,35 +27,6 @@ const renewStatus = async (refreshToken: unknown): Promise<number> =>
       body: JSON.stringify({ refreshToken }),
     })
   ).status
-
-const register = async (page: Page, email: string) => {
-  await signUp(page, email)
-  await expect(page).toHaveURL(/verify-email/)
-}
-
-const confirm = async (page: Page, email: string) => {
-  await enterCode(page, (await latestMail(email)).code)
-  await expect(page).toHaveURL(/\/sign-up\/success$/)
-}
-
-const signOut = async (page: Page) => {
-  await page.goto('/account/my-account')
-  await page.getByRole('navigation').getByRole('button', { name: 'Вийти' }).click()
-  await expect(page).toHaveURL(/\/sign-in/)
-}
-
-const signIn = async (page: Page, email: string, password = PASSWORD, path = '/sign-in') => {
-  await page.goto(path)
-  await page.locator('input[name="email"]').fill(email)
-  await page.locator('input[name="password"]').fill(password)
-  await page.getByRole('button', { name: /^(Увійти|Sign in)$/ }).click()
-}
-
-const hasSession = async (page: Page) => {
-  await page.goto('/account/my-account')
-  await expect(page).toHaveURL(/\/account\/my-account$/)
-  await expect(page.getByRole('heading', { name: 'Мій профіль' })).toBeVisible()
-}
 
 test('signs in, and sign-out ends the session on the server (REQ-11, 16)', async ({
   page,

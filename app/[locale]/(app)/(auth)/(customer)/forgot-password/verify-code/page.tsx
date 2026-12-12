@@ -1,28 +1,18 @@
-import { Metadata } from 'next'
+import { defineMessage } from '@formatjs/intl'
 
 import { ForgotPasswordVerifyCode } from '@/views/auth/forgot-password-verify-code'
 
-const title = 'Check Your Email'
-const description =
-  'We have sent a password reset link to your email address. Please check your inbox and follow the instructions to reset your password.'
-const pageUrl = '/forgot-password/verify-code'
+import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: pageUrl,
-  },
-  openGraph: {
-    locale: 'en_EN',
-    type: 'website',
-    title: `${title} - Finora`,
-    description,
-    url: pageUrl,
-    siteName: 'Finora',
-  },
-}
+export const generateMetadata = createPageMetadata({
+  url: '/forgot-password/verify-code',
+  title: defineMessage({ id: 'meta.recoveryCode.title', defaultMessage: 'Check Your Email' }),
+  description: defineMessage({
+    id: 'meta.recoveryCode.description',
+    defaultMessage: 'Enter the password reset code from the email.',
+  }),
+})
 
-const Page = () => <ForgotPasswordVerifyCode />
+const VerifyRecoveryCodePage = () => <ForgotPasswordVerifyCode />
 
-export default Page
+export default VerifyRecoveryCodePage

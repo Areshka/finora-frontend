@@ -26,7 +26,7 @@ const defaultValues: ResetPasswordFormValues = {
 }
 
 export interface UseResetPasswordFormProps {
-  onSuccess: (values: ResetPasswordFormValues) => void
+  onSuccess: (values: ResetPasswordFormValues) => Promise<void>
 }
 
 export const useResetPasswordForm = ({ onSuccess }: UseResetPasswordFormProps) => {
@@ -41,13 +41,13 @@ export const useResetPasswordForm = ({ onSuccess }: UseResetPasswordFormProps) =
   const handleFormError = useHandleFormError(form.setError)
 
   const handleSubmit = form.handleSubmit(async (values: ResetPasswordFormValues) => {
-    try {
-      startTransition(() => {
-        onSuccess(values)
-      })
-    } catch (error) {
-      handleFormError(error)
-    }
+    startTransition(async () => {
+      try {
+        await onSuccess(values)
+      } catch (error) {
+        handleFormError(error)
+      }
+    })
   })
 
   return { form, isPending, handleSubmit }

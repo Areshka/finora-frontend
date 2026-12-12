@@ -578,7 +578,10 @@ export interface operations {
     AuthController_forgotPassword: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Language of the email: `en`, otherwise Ukrainian */
+                "Accept-Language"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -648,13 +651,11 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["TokensResponse"];
-                };
+                content?: never;
             };
             422: {
                 headers: {
