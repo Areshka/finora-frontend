@@ -51,6 +51,10 @@ pnpm generate:api-types     # OpenAPI -> api-types.ts (never hand-edit)
 6. **Generated files** are off limits: `api-types.ts`, compiled translations.
 7. **New shared component** = one file in `shared/components/ui` or `common`, imported by its deep path (there is no barrel `index.ts`), plus a story in `shared/components/stories`.
 
+## Specs and planning
+
+Product description, specs and plans live in `../finora-specs` (BMad Method). Read the spec of a story before implementing it; a pull request names the spec it implements. Code is written only after the spec is approved; small fixes that change no behaviour need no spec.
+
 ## Where to read more
 
 | Area                                   | Skill                           |
