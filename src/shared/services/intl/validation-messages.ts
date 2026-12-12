@@ -25,6 +25,10 @@ const messages = defineMessages({
   // Messages the API sends
   emailTaken: { id: 'api.emailTaken', defaultMessage: 'This email is already registered' },
   codeInvalid: { id: 'api.codeInvalid', defaultMessage: 'The code is wrong or no longer valid' },
+  resetExpired: {
+    id: 'api.resetExpired',
+    defaultMessage: 'This password reset has expired. Request a new code',
+  },
   emailNotSent: {
     id: 'api.emailNotSent',
     defaultMessage: 'Email could not be sent. Please try again later',

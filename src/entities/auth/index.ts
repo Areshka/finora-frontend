@@ -1,4 +1,10 @@
 export { decodeToken, isExpiredToken } from './lib/utils'
+export {
+  clearPasswordReset,
+  PASSWORD_RESET_EXPIRED,
+  readPasswordReset,
+  savePasswordReset,
+} from './lib/password-reset'
 
 export type { AccessTokenData, UpdateAuthSession } from './model/interfaces'
 

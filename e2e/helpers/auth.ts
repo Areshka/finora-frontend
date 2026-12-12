@@ -1,5 +1,8 @@
 /** Accounts for the browser tests, made through the screens. Emails are read from Mailpit. */
-import { expect, type Page } from '@playwright/test'
+import { existsSync } from 'fs'
+
+import { expect, type BrowserContext, type Page } from '@playwright/test'
+import { decode, encode, type JWT } from 'next-auth/jwt'
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025'
 export const PASSWORD = 'Sup3rSecretPass'
@@ -11,8 +14,10 @@ interface Mail {
   code: string
 }
 
-export const latestMail = async (email: string): Promise<Mail> => {
-  const query = encodeURIComponent(`to:"${email}"`)
+/** The newest email to the address, waiting for one with this subject when given. */
+export const latestMail = async (email: string, subject?: string): Promise<Mail> => {
+  const search = subject ? `to:"${email}" subject:"${subject}"` : `to:"${email}"`
+  const query = encodeURIComponent(search)
   let id = ''
 
   await expect
@@ -49,4 +54,63 @@ export const enterCode = async (page: Page, code: string) => {
   await input.fill('')
   await input.fill(code)
   await page.getByRole('button', { name: /Підтвердити|Verify/ }).click()
+}
+
+const COOKIE = 'next-auth.session-token'
+// Run from the repository root, as `pnpm e2e` does
+if (existsSync('.env')) process.loadEnvFile('.env')
+
+const secret = process.env.NEXTAUTH_SECRET ?? ''
+
+/** The web app keeps both tokens in its encrypted cookie. */
+export const readSession = async (context: BrowserContext): Promise<JWT> => {
+  const cookie = (await context.cookies()).find(({ name }) => name === COOKIE)
+
+  return (await decode({ token: cookie?.value, secret }))!
+}
+
+const writeSession = async (context: BrowserContext, session: JWT) => {
+  const cookie = (await context.cookies()).find(({ name }) => name === COOKIE)!
+  await context.addCookies([{ ...cookie, value: await encode({ token: session, secret }) }])
+}
+
+/** As if the 15 minutes of the access token had passed. */
+export const expireAccessToken = async (context: BrowserContext, refreshToken?: string) => {
+  const session = await readSession(context)
+  const data = session.accessTokenData as { exp: number }
+
+  await writeSession(context, {
+    ...session,
+    accessTokenData: { ...data, exp: Math.floor(Date.now() / 1000) - 60 },
+    ...(refreshToken ? { refreshToken } : {}),
+  })
+}
+
+export const register = async (page: Page, email: string) => {
+  await signUp(page, email)
+  await expect(page).toHaveURL(/verify-email/)
+}
+
+export const confirm = async (page: Page, email: string) => {
+  await enterCode(page, (await latestMail(email)).code)
+  await expect(page).toHaveURL(/\/sign-up\/success$/)
+}
+
+export const signOut = async (page: Page) => {
+  await page.goto('/account/my-account')
+  await page.getByRole('navigation').getByRole('button', { name: 'Вийти' }).click()
+  await expect(page).toHaveURL(/\/sign-in/)
+}
+
+export const signIn = async (page: Page, email: string, password = PASSWORD, path = '/sign-in') => {
+  await page.goto(path)
+  await page.locator('input[name="email"]').fill(email)
+  await page.locator('input[name="password"]').fill(password)
+  await page.getByRole('button', { name: /^(Увійти|Sign in)$/ }).click()
+}
+
+export const hasSession = async (page: Page) => {
+  await page.goto('/account/my-account')
+  await expect(page).toHaveURL(/\/account\/my-account$/)
+  await expect(page.getByRole('heading', { name: 'Мій профіль' })).toBeVisible()
 }

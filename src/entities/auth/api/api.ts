@@ -1,11 +1,11 @@
-import { ApiError, client, type ApiType } from '@/shared/services/api'
-
-import { users } from './mock-data'
-import { generateTokens } from './mock-jwt'
+import { client, type ApiType } from '@/shared/services/api'
 
 type SignInEndpoint = ApiType<'/api/v1/auth/sign-in', 'post'>
 type SignUpEndpoint = ApiType<'/api/v1/auth/sign-up', 'post'>
 type VerifyEmailEndpoint = ApiType<'/api/v1/auth/verify-email', 'post'>
+type ForgotPasswordEndpoint = ApiType<'/api/v1/auth/forgot-password', 'post'>
+type VerifyResetCodeEndpoint = ApiType<'/api/v1/auth/forgot-password/verify', 'post'>
+type ResetPasswordEndpoint = ApiType<'/api/v1/auth/reset-password', 'post'>
 
 export interface LoginApi {
   body: NonNullable<SignInEndpoint['Body']>
@@ -21,16 +21,13 @@ export interface ResendVerificationCodeApi {
   headers: Record<string, string | undefined>
 }
 export interface ForgotPasswordApi {
-  body: { email: string }
-  headers?: any
+  body: NonNullable<ForgotPasswordEndpoint['Body']>
 }
 export interface VerifyResetCodeApi {
-  body: { email: string; code: string }
-  headers?: any
+  body: NonNullable<VerifyResetCodeEndpoint['Body']>
 }
 export interface ResetPasswordApi {
-  body: { email: string; newPassword: string; confirmPassword: string; token: string }
-  headers?: any
+  body: NonNullable<ResetPasswordEndpoint['Body']>
 }
 
 // The client middleware throws `ApiError` for every failed response
@@ -62,67 +59,17 @@ export const resendVerificationCode = async ({ headers }: ResendVerificationCode
   await client.POST('/api/v1/auth/resend-verification-code', { headers })
 }
 
-export const forgotPassword = (params: ForgotPasswordApi) => {
-  console.log('forgotPassword:', params.body)
-
-  const user = users.find((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (!user) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  return Promise.resolve()
+/** Answers the same whether or not the email has an account. */
+export const forgotPassword = async ({ body }: ForgotPasswordApi) => {
+  await client.POST('/api/v1/auth/forgot-password', { body })
 }
 
-export const resetPasswordVerify = (params: VerifyResetCodeApi) => {
-  console.log('resetPasswordVerify:', params.body)
+export const resetPasswordVerify = async ({ body }: VerifyResetCodeApi) => {
+  const { data } = await client.POST('/api/v1/auth/forgot-password/verify', { body })
 
-  const user = users.find((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (!user) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  if (params.body.code !== '123456') {
-    // Using the same verification code as in email verification
-    throw new ApiError({ error: 'Invalid reset code' })
-  }
-
-  return Promise.resolve({
-    token: 'RESET_PASSWORD_TOKEN',
-  })
+  return requireData(data)
 }
 
-export const resetPassword = async (params: ResetPasswordApi) => {
-  console.log('resetPassword:', params.body)
-
-  const userIndex = users.findIndex((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (userIndex === -1) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  if (params.body.newPassword !== params.body.confirmPassword) {
-    throw new ApiError({ error: 'Passwords do not match' })
-  }
-
-  if (params.body.token !== 'RESET_PASSWORD_TOKEN') {
-    throw new ApiError({ error: 'Invalid token' })
-  }
-
-  // Update user's password
-  users[userIndex] = {
-    id: users[userIndex]?.id ?? '',
-    email: users[userIndex]?.email ?? '',
-    password: params.body.newPassword,
-    confirmed: users[userIndex]?.confirmed ?? false,
-    type: users[userIndex]?.type ?? 'user',
-  }
-
-  const tokens = await generateTokens(users[userIndex])
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+export const resetPassword = async ({ body }: ResetPasswordApi) => {
+  await client.POST('/api/v1/auth/reset-password', { body })
 }

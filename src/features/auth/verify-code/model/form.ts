@@ -35,7 +35,10 @@ export const useVerifyCodeForm = ({ onSuccess }: UseVerifyCodeFormProps) => {
       try {
         await onSuccess(values.verifyCode)
       } catch (error) {
-        handleFormError(error)
+        // The API calls the field `code`, the form `verifyCode`
+        handleFormError(error, {
+          onFormFieldError: (_field, message) => form.setError('verifyCode', { message }),
+        })
       }
     })
   })

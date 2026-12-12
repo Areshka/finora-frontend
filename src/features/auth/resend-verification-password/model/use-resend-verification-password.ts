@@ -21,9 +21,10 @@ export const useResendVerificationPassword = ({ onResend }: UseResendVerificatio
 
       toast({
         variant: 'success',
+        // An early request sends nothing, so do not claim that this one did
         description: intl.formatMessage({
           id: 'auth.code.sent',
-          defaultMessage: 'Verification code has been re-sent. Please check your email.',
+          defaultMessage: 'A new code is sent at most once a minute. Please check your email.',
         }),
       })
     } catch (_error) {
