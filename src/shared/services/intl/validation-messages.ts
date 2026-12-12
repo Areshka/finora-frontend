@@ -1,0 +1,39 @@
+import { defineMessages, useIntl } from 'react-intl'
+
+const messages = defineMessages({
+  required: { id: 'validation.required', defaultMessage: 'Required' },
+  email: { id: 'validation.email', defaultMessage: 'Please enter a valid email address' },
+  emailDot: { id: 'validation.emailDot', defaultMessage: 'Please enter a valid email address.' },
+  emailInvalid: { id: 'validation.emailInvalid', defaultMessage: 'Invalid email address' },
+  phone: { id: 'validation.phone', defaultMessage: 'Please enter a valid phone number' },
+  phoneInvalid: { id: 'validation.phoneInvalid', defaultMessage: 'Invalid phone number' },
+  phoneRequired: { id: 'validation.phoneRequired', defaultMessage: 'Phone number is required' },
+  firstName: { id: 'validation.firstName', defaultMessage: 'First name is required' },
+  lastName: { id: 'validation.lastName', defaultMessage: 'Last name is required' },
+  maxName: { id: 'validation.maxName', defaultMessage: 'Should be 200 characters or less' },
+  maxPassword: {
+    id: 'validation.maxPassword',
+    defaultMessage: 'String must contain at most 50 character(s)',
+  },
+  terms: { id: 'validation.terms', defaultMessage: 'You must accept terms and conditions' },
+  mismatch: { id: 'validation.mismatch', defaultMessage: 'The passwords do not match' },
+  code: { id: 'validation.code', defaultMessage: 'Verification code must be 6 characters' },
+  minLength: { id: 'validation.minLength', defaultMessage: 'At least 8 characters' },
+  number: { id: 'validation.number', defaultMessage: 'At least 1 number' },
+  lowercase: { id: 'validation.lowercase', defaultMessage: 'At least 1 lowercase letter' },
+  uppercase: { id: 'validation.uppercase', defaultMessage: 'At least 1 uppercase letter' },
+})
+
+/**
+ * Zod schemas and password rules keep their English text. This translates it at render time;
+ * text without an entry here (e.g. an API error) is returned unchanged.
+ */
+export const useTranslateValidation = () => {
+  const intl = useIntl()
+
+  return (text: string) => {
+    const message = Object.values(messages).find((item) => item.defaultMessage === text)
+
+    return message ? intl.formatMessage(message) : text
+  }
+}

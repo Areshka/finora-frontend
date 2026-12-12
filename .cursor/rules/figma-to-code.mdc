@@ -1,0 +1,6 @@
+---
+description: Rules for transforming Figma-generated code to valid, production-ready code
+alwaysApply: false
+---
+
+Conventions for this area live in `.agents/skills/fe-figma-to-code/SKILL.md` (also available as the `fe-figma-to-code` skill). Read it before editing matching files.

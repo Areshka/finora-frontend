@@ -1,0 +1,7 @@
+---
+description: REST API codegen, client usage, and error handling standards
+globs: src/**/api/**/*.{ts,tsx},src/shared/services/api/**/*.{ts,tsx},src/shared/services/error/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+Conventions for this area live in `.agents/skills/fe-api/SKILL.md` (also available as the `fe-api` skill). Read it before editing matching files.
