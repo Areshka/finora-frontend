@@ -23,7 +23,7 @@
     "translations:compile": "formatjs compile src/application/locales/temp.json --out-file src/application/locales/defaultMessages.json && rm src/application/locales/temp.json",
     "translations:manage": "node scripts/translations-manager.cjs --lang en,uk --path ./src/application/locales --new-translations newTranslations",
     "translations": "pnpm run translations:extract && pnpm run translations:compile && pnpm run translations:manage",
-    "generate:api-types": "npx openapi-typescript ../api/swagger/v1/swagger.yaml -o ./src/shared/services/api/api-types.ts"
+    "generate:api-types": "npx openapi-typescript ../finora-backend/openapi.json -o ./src/shared/services/api/api-types.ts"
   },
   "dependencies": {
     "@formatjs/intl": "^6.2.1",
