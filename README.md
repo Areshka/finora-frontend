@@ -40,6 +40,11 @@ Signing in, registration and the account page need the backend API, expected on 
 | `NEXT_PUBLIC_IMGPROXY_ORIGIN_HOST` | Image proxy host                         |
 | `NEXTAUTH_URL`                     | Address NextAuth uses for callbacks      |
 | `NEXTAUTH_SECRET`                  | Session encryption secret                |
+| `GOOGLE_CLIENT_ID`                 | Google OAuth client, also in the backend |
+| `GOOGLE_CLIENT_SECRET`             | Secret of that client                    |
+| `GOOGLE_ISSUER`                    | Only for the fake Google of the tests    |
+
+Without the two Google keys the Google button is hidden. The client's authorized redirect URI is the app address plus `/api/auth/callback/google`.
 
 `.env.example` leaves `NEXTAUTH_SECRET` empty. Set your own, a different one for every deployed environment:
 
@@ -73,6 +78,8 @@ Start the app with `pnpm dev`, then in another terminal:
 pnpm e2e:install
 pnpm e2e --project=chromium
 ```
+
+The Google tests are skipped unless the web app and the API both run with `GOOGLE_ISSUER=http://localhost:8026` and the same `GOOGLE_CLIENT_ID`; any made-up ID and secret will do. The run starts the fake Google itself.
 
 `e2e:install` downloads Chromium only. To run every browser from the Playwright config, install them with `pnpm exec playwright install --with-deps` and run `pnpm e2e`.
 

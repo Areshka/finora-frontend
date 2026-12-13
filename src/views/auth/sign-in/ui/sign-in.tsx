@@ -1,14 +1,22 @@
 'use client'
 
 import { useIntl } from 'react-intl'
+import { GoogleSignIn } from '@/features/auth-customer/google-sign-in'
 import { SignInForm } from '@/features/auth-customer/sign-in'
 
+import { Alert, AlertDescription } from '@/shared/components/ui/alert'
 import { Link } from '@/shared/components/ui/link'
 import { Text } from '@/shared/components/ui/text'
 
 import { useSignIn } from '../model/use-sign-in'
 
-export const SignIn = () => {
+export interface SignInProps {
+  isGoogleEnabled: boolean
+  /** Why the person came back from Google without being signed in. */
+  googleError?: 'failed' | 'unavailable'
+}
+
+export const SignIn = ({ isGoogleEnabled, googleError }: SignInProps) => {
   const intl = useIntl()
   const { isPending, handleSuccess } = useSignIn()
 
@@ -29,7 +37,25 @@ export const SignIn = () => {
         </Text>
       </header>
 
+      {googleError ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {googleError === 'unavailable'
+              ? intl.formatMessage({
+                  id: 'auth.google.unavailable',
+                  defaultMessage: 'Google sign-in is unavailable. Try again later.',
+                })
+              : intl.formatMessage({
+                  id: 'auth.google.failed',
+                  defaultMessage: 'Google sign-in was not completed. Nobody is signed in.',
+                })}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       <SignInForm isPending={isPending} onSuccess={handleSuccess} />
+
+      {isGoogleEnabled ? <GoogleSignIn /> : null}
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { getDirection, getServerIntl } from '@/shared/services/intl/intl.server'
 
 import { Toaster } from '@/shared/components/ui/toaster'
 import { env } from '@/shared/env'
+import { GooglePopupReturn } from '@/features/auth-customer/google-sign-in'
 import { RefreshSession } from '@/features/refresh-session'
 
 import '../../globals.css'
@@ -58,6 +59,7 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
           <NextAuthProvider>
             <ReactQueryProvider>
               <RefreshSession />
+              <GooglePopupReturn />
               <ThemeProvider>{children}</ThemeProvider>
               <Toaster />
             </ReactQueryProvider>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useIntl } from 'react-intl'
+import { GoogleSignIn } from '@/features/auth-customer/google-sign-in'
 import { SignUpForm } from '@/features/auth-customer/sign-up'
 
 import { Link } from '@/shared/components/ui/link'
@@ -8,7 +9,7 @@ import { Text } from '@/shared/components/ui/text'
 
 import { useSignUp } from '../model/use-sign-up'
 
-export const SignUp = () => {
+export const SignUp = ({ isGoogleEnabled }: { isGoogleEnabled: boolean }) => {
   const intl = useIntl()
   const { isPending, handleSuccess } = useSignUp()
 
@@ -30,6 +31,8 @@ export const SignUp = () => {
       </header>
 
       <SignUpForm isPending={isPending} onSuccess={handleSuccess} />
+
+      {isGoogleEnabled ? <GoogleSignIn /> : null}
     </div>
   )
 }
