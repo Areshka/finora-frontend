@@ -29,6 +29,14 @@ const messages = defineMessages({
     id: 'api.resetExpired',
     defaultMessage: 'This password reset has expired. Request a new code',
   },
+  googleSignUpExpired: {
+    id: 'api.googleSignUpExpired',
+    defaultMessage: 'This sign-up has expired. Continue with Google again',
+  },
+  googleUnavailable: {
+    id: 'api.googleUnavailable',
+    defaultMessage: 'Google sign-in is unavailable. Try again later',
+  },
   emailNotSent: {
     id: 'api.emailNotSent',
     defaultMessage: 'Email could not be sent. Please try again later',

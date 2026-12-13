@@ -2,6 +2,7 @@ import { client, type ApiType } from '@/shared/services/api'
 
 type SignInEndpoint = ApiType<'/api/v1/auth/sign-in', 'post'>
 type SignUpEndpoint = ApiType<'/api/v1/auth/sign-up', 'post'>
+type GoogleSignUpEndpoint = ApiType<'/api/v1/auth/google/sign-up', 'post'>
 type VerifyEmailEndpoint = ApiType<'/api/v1/auth/verify-email', 'post'>
 type ForgotPasswordEndpoint = ApiType<'/api/v1/auth/forgot-password', 'post'>
 type VerifyResetCodeEndpoint = ApiType<'/api/v1/auth/forgot-password/verify', 'post'>
@@ -12,6 +13,9 @@ export interface LoginApi {
 }
 export interface CreateAccountApi {
   body: NonNullable<SignUpEndpoint['Body']>
+}
+export interface CreateGoogleAccountApi {
+  body: NonNullable<GoogleSignUpEndpoint['Body']>
 }
 export interface VerifyEmailApi {
   headers: Record<string, string | undefined>
@@ -45,6 +49,12 @@ export const login = async ({ body }: LoginApi) => {
 
 export const createAccount = async ({ body }: CreateAccountApi) => {
   const { data } = await client.POST('/api/v1/auth/sign-up', { body })
+
+  return requireData(data)
+}
+
+export const createGoogleAccount = async ({ body }: CreateGoogleAccountApi) => {
+  const { data } = await client.POST('/api/v1/auth/google/sign-up', { body })
 
   return requireData(data)
 }

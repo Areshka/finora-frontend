@@ -6,6 +6,9 @@ import { createEnvWithoutPrefixes } from './utils'
 const rawEnv = createEnv({
   server: {
     NEXTAUTH_SECRET: envSchema.NEXTAUTH_SECRET,
+    GOOGLE_CLIENT_ID: envSchema.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: envSchema.GOOGLE_CLIENT_SECRET,
+    GOOGLE_ISSUER: envSchema.GOOGLE_ISSUER,
   },
   clientPrefix: 'NEXT_PUBLIC_',
   client: {
@@ -16,6 +19,9 @@ const rawEnv = createEnv({
   },
   runtimeEnv: {
     NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    GOOGLE_ISSUER: process.env.GOOGLE_ISSUER,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,

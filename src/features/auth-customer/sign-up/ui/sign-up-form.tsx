@@ -1,8 +1,9 @@
 'use client'
 
 import { useIntl } from 'react-intl'
+import { TermsField } from '@/entities/auth'
+
 import { Button } from '@/shared/components/ui/button'
-import { Checkbox } from '@/shared/components/ui/checkbox'
 import {
   Form,
   FormContainer,
@@ -14,7 +15,6 @@ import {
   FormSubmitTrigger,
 } from '@/shared/components/ui/form'
 import { Input } from '@/shared/components/ui/input'
-import { Link } from '@/shared/components/ui/link'
 import { PasswordInput } from '@/shared/components/ui/password-input'
 import { PhoneInput } from '@/shared/components/ui/phone-input'
 
@@ -106,36 +106,7 @@ export const SignUpForm = ({ isPending: isControlledPending, onSuccess }: SignUp
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="terms"
-          render={({ field }) => (
-            <FormItem>
-              <Box className="flex flex-row items-center gap-1">
-                <FormControl>
-                  <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-                <FormLabel className="flex items-center gap-1">
-                  {intl.formatMessage({ id: 'auth.agreeTo', defaultMessage: 'I agree to the' })}
-                  {/* A new tab, so the filled form is not lost */}
-                  <Link
-                    href="/terms-and-conditions"
-                    target="_blank"
-                    variant="body5"
-                    weight="medium"
-                  >
-                    {' '}
-                    {intl.formatMessage({
-                      id: 'auth.terms',
-                      defaultMessage: 'Terms and Conditions',
-                    })}
-                  </Link>
-                </FormLabel>
-              </Box>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <TermsField control={form.control} name="terms" />
 
         <Box className="flex flex-col gap-2">
           <FormSubmitTrigger>

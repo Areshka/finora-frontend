@@ -24,6 +24,27 @@ export const renewSession = async (refreshToken: string): Promise<RenewResult> =
   }
 }
 
+export type GoogleSignInResult =
+  | { status: 'signed-in'; accessToken: string; refreshToken: string }
+  | { status: 'new'; ticket: string; email: string }
+  | { status: 'refused' }
+  | { status: 'unavailable' }
+
+export const signInWithGoogle = async (idToken: string): Promise<GoogleSignInResult> => {
+  try {
+    const { data, response } = await sessionClient.POST('/api/v1/auth/google', {
+      body: { idToken },
+    })
+
+    if (data?.tokens) return { status: 'signed-in', ...data.tokens }
+    if (data?.signUp) return { status: 'new', ...data.signUp }
+
+    return { status: response.status === 401 ? 'refused' : 'unavailable' }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}
+
 export const endSession = async (refreshToken: string): Promise<void> => {
   // The person is signed out of the web app either way; a session left open expires when idle
   const failed = () => console.error('Could not end the session on the server')

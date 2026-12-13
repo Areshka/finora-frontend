@@ -28,7 +28,7 @@ export const AccountCreatedSuccessful = () => {
         </Text>
       </div>
 
-      <Button variant="secondary" size="lg" className="w-full" href="/account/my-account">
+      <Button asLink variant="secondary" size="lg" className="w-full" href="/account/my-account">
         {intl.formatMessage({ id: 'auth.created.button', defaultMessage: 'My Contact Details' })}
       </Button>
     </div>
