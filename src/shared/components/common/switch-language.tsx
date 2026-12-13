@@ -1,36 +1,25 @@
 'use client'
 
-import { useCurrentLocale } from 'next-i18n-router/client'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useIntl } from 'react-intl'
 
-import { i18nConfig } from '@/shared/services/intl'
+import { delocalizePath } from '@/shared/services/intl/localize-path'
+import { usePageLocale } from '@/shared/services/intl/use-page-locale'
 
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/shared/components/ui/select'
 
 export const SwitchLanguage = () => {
-  const router = useRouter()
   const currentPathname = usePathname()
-  const currentLocale = useCurrentLocale(i18nConfig)
+  const currentLocale = usePageLocale()
   const intl = useIntl()
 
   const handleChange = (newLocale: string) => {
-    // set cookie for next-i18n-router
+    const path = delocalizePath(currentPathname)
 
-    const days = 30
-    const date = new Date()
-    date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
-    const expires = date.toUTCString()
-    document.cookie = `NEXT_LOCALE=${newLocale};expires=${expires};path=/`
-
-    if (currentLocale === i18nConfig.defaultLocale && !i18nConfig.prefixDefault) {
-      router.push(`/${newLocale}${currentPathname}`)
-    } else {
-      const newPath = currentPathname.replace(`/${currentLocale}`, `${newLocale}`)
-      router.push(`/${newPath}`)
-    }
-
-    router.refresh()
+    // The prefix makes the middleware remember the choice; it then drops the default one.
+    // A full load, so that nothing of the previous language stays in the router's cache
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- see above
+    window.location.assign(`/${newLocale}${path === '/' ? '' : path}${window.location.search}`)
   }
 
   const options = [

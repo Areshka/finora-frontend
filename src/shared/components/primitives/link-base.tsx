@@ -1,6 +1,11 @@
+'use client'
+
 import { cn } from '@/shared/lib/utils'
 import Link, { LinkProps } from 'next/link'
 import React from 'react'
+
+import { localizePath } from '@/shared/services/intl/localize-path'
+import { usePageLocale } from '@/shared/services/intl/use-page-locale'
 
 // Base props that are common for both platforms
 interface BaseLinkProps {
@@ -56,6 +61,7 @@ export const LinkBase = ({
   role,
   tabIndex,
 }: LinkBaseProps) => {
+  const pageLocale = usePageLocale()
   const baseStyles = cn(
     // Base styles for consistent appearance across platforms
     'inline-flex flex-row items-center justify-center',
@@ -111,7 +117,11 @@ export const LinkBase = ({
   return (
     <Link
       ref={ref}
-      href={href}
+      href={
+        typeof href === 'string'
+          ? localizePath(href, pageLocale)
+          : { ...href, pathname: href.pathname && localizePath(href.pathname, pageLocale) }
+      }
       replace={replace}
       prefetch={prefetch}
       scroll={scroll}
