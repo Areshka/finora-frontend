@@ -1,9 +1,12 @@
 'use client'
 
-import { useIntl } from 'react-intl'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTransition } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
+import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
+import { useIntl } from 'react-intl'
 import { z } from 'zod'
 
 import { changePassword } from '@/entities/user'
@@ -11,71 +14,89 @@ import { changePassword } from '@/entities/user'
 import { validatePassword } from '@/shared/components/ui/password-input'
 import { toast } from '@/shared/components/ui/toaster'
 import { useHandleFormError } from '@/shared/services/error'
-import { setAuthorization } from '@/shared/services/headers'
 
-export const ChangePasswordFormSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'Required').max(50).superRefine(validatePassword),
-    newPassword: z.string().min(1, 'Required').max(50).superRefine(validatePassword),
-    confirmPassword: z.string().min(1, 'Required'),
-  })
-  .superRefine(({ newPassword, confirmPassword }, ctx) => {
-    if (newPassword !== confirmPassword) {
-      ctx.addIssue({
-        path: ['newPasswordConfirmation'],
-        code: 'custom',
-        message: 'The passwords do not match',
-      })
-    }
-  })
+/**
+ * An account made with Google has no password yet (`hasPassword` is false): it asks for the new
+ * one only. The current password is checked by the API, so here it only has to be filled in.
+ */
+const createSchema = (hasPassword: boolean) =>
+  z
+    .object({
+      currentPassword: z.string(),
+      newPassword: z.string().max(50).superRefine(validatePassword),
+      confirmPassword: z.string().min(1, 'Required'),
+    })
+    .superRefine(({ currentPassword, newPassword, confirmPassword }, ctx) => {
+      if (hasPassword && !currentPassword) {
+        ctx.addIssue({ path: ['currentPassword'], code: 'custom', message: 'Required' })
+      }
 
-export type ChangePasswordFormValues = z.infer<typeof ChangePasswordFormSchema>
+      if (newPassword !== confirmPassword) {
+        ctx.addIssue({
+          path: ['confirmPassword'],
+          code: 'custom',
+          message: 'The passwords do not match',
+        })
+      }
+    })
 
-const defaultValues = {
+export type ChangePasswordFormValues = z.infer<ReturnType<typeof createSchema>>
+
+const defaultValues: ChangePasswordFormValues = {
   currentPassword: '',
   newPassword: '',
   confirmPassword: '',
 }
 
 export interface UseChangePasswordFormProps {
-  accessToken: string
-  onSuccess?: () => void
+  hasPassword: boolean
 }
 
-export const useChangePasswordForm = ({ accessToken, onSuccess }: UseChangePasswordFormProps) => {
+export const useChangePasswordForm = ({ hasPassword }: UseChangePasswordFormProps) => {
   const intl = useIntl()
-  const [isTransiting] = useTransition()
+  const router = useRouter()
+  const { data: session } = useSession()
+  const schema = useMemo(() => createSchema(hasPassword), [hasPassword])
 
   const form = useForm<ChangePasswordFormValues>({
     defaultValues,
-    resolver: zodResolver(ChangePasswordFormSchema),
+    resolver: zodResolver(schema),
   })
 
-  const isPending = form.formState.isSubmitting || isTransiting
   const handleFormError = useHandleFormError(form.setError)
 
-  const handleSubmit = form.handleSubmit(async (values: ChangePasswordFormValues) => {
+  const change = useMutation({
+    mutationFn: ({ currentPassword, newPassword, confirmPassword }: ChangePasswordFormValues) =>
+      changePassword(session?.accessToken ?? '', {
+        currentPassword: hasPassword ? currentPassword : undefined,
+        newPassword,
+        confirmPassword,
+      }),
+  })
+
+  const handleSubmit = form.handleSubmit(async (values) => {
     try {
-      await changePassword({
-        body: values,
-        headers: setAuthorization(accessToken ?? ''),
-      })
+      await change.mutateAsync(values)
 
       form.reset(defaultValues)
-
-      onSuccess?.()
-
+      // So that `hasPassword` of an account that has just set one becomes true
+      router.refresh()
       toast({
         variant: 'success',
-        description: intl.formatMessage({
-          id: 'account.password.success',
-          defaultMessage: 'Password has been updated successfully',
-        }),
+        description: hasPassword
+          ? intl.formatMessage({
+              id: 'account.password.success',
+              defaultMessage: 'Password has been updated successfully',
+            })
+          : intl.formatMessage({
+              id: 'account.password.setSuccess',
+              defaultMessage: 'Password has been set',
+            }),
       })
     } catch (error) {
       handleFormError(error)
     }
   })
 
-  return { form, isPending, handleSubmit }
+  return { form, isPending: change.isPending, handleSubmit }
 }

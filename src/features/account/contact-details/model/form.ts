@@ -1,63 +1,60 @@
 'use client'
 
-import { useIntl } from 'react-intl'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { useForm } from 'react-hook-form'
+import { isValidPhoneNumber } from 'react-phone-number-input'
+import { useIntl } from 'react-intl'
 import { z } from 'zod'
 
-import { UserModel, updateUser } from '@/entities/user'
+import { type User, updateUser } from '@/entities/user'
 
 import { toast } from '@/shared/components/ui/toaster'
-
 import { useHandleFormError } from '@/shared/services/error'
-import { setAuthorization } from '@/shared/services/headers'
 
+// The email is shown, never edited or sent; only the phone is in the form.
+// The phone is optional: an empty field clears it
 export const ContactDetailsFormSchema = z.object({
-  email: z.email('Invalid email address'),
   phoneNumber: z
     .string()
-    .min(1, 'Phone number is required')
-    .regex(/^\+[1-9]\d{1,14}$/, {
+    .refine((value) => !value || /^\+[1-9]\d{1,14}$/.test(value), {
       error: 'Please enter a valid phone number',
-    }),
+      abort: true,
+    })
+    .refine((value) => !value || isValidPhoneNumber(value), { error: 'Invalid phone number' }),
 })
 
 export type ContactDetailsFormValues = z.infer<typeof ContactDetailsFormSchema>
 
 export interface UseContactDetailsFormProps {
-  user: UserModel
-  accessToken: string
-  onSuccess?: () => void
+  user: User
 }
 
-export const useContactDetailsForm = ({
-  user,
-  accessToken,
-  onSuccess,
-}: UseContactDetailsFormProps) => {
+export const useContactDetailsForm = ({ user }: UseContactDetailsFormProps) => {
   const intl = useIntl()
-  const { email, phoneNumber } = user ?? {}
+  const router = useRouter()
+  const { data: session } = useSession()
 
   const form = useForm<ContactDetailsFormValues>({
-    defaultValues: {
-      email: email ?? '',
-      phoneNumber: phoneNumber ?? '',
-    },
+    defaultValues: { phoneNumber: user.phoneNumber ?? '' },
     resolver: zodResolver(ContactDetailsFormSchema),
   })
 
-  const isPending = form.formState.isSubmitting
   const handleFormError = useHandleFormError(form.setError)
 
-  const handleSubmit = form.handleSubmit(async (values: ContactDetailsFormValues) => {
+  const save = useMutation({
+    mutationFn: ({ phoneNumber }: ContactDetailsFormValues) =>
+      updateUser(session?.accessToken ?? '', { phoneNumber: phoneNumber || null }),
+  })
+
+  const handleSubmit = form.handleSubmit(async (values) => {
     try {
-      await updateUser({
-        body: values,
-        headers: setAuthorization(accessToken ?? ''),
-      })
+      await save.mutateAsync(values)
 
-      onSuccess?.()
-
+      form.reset(values)
+      router.refresh()
       toast({
         variant: 'success',
         description: intl.formatMessage({
@@ -70,5 +67,5 @@ export const useContactDetailsForm = ({
     }
   })
 
-  return { form, isPending, handleSubmit }
+  return { form, isPending: save.isPending, handleSubmit }
 }

@@ -1,59 +1,67 @@
 'use client'
 
-import { useIntl } from 'react-intl'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTransition } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { useForm } from 'react-hook-form'
+import { useIntl } from 'react-intl'
 import { z } from 'zod'
 
-import { UserModel, updateUser } from '@/entities/user'
+import { type User, updateUser } from '@/entities/user'
 
 import { toast } from '@/shared/components/ui/toaster'
-
-import { stringLength } from '@/shared/schemas/validations'
 import { useHandleFormError } from '@/shared/services/error'
-import { setAuthorization } from '@/shared/services/headers'
 
+const NAME_MAX = 100
+
+const nameSchema = z
+  .string()
+  .refine((value) => value.trim().length <= NAME_MAX, 'Should be 100 characters or less')
+
+// Both names are optional: an empty one clears the stored value
 export const PersonalDetailsFormSchema = z.object({
-  firstName: z.string().min(1, 'First name is required').superRefine(stringLength(200, 0)),
-  lastName: z.string().min(1, 'Last name is required').superRefine(stringLength(200, 0)),
+  firstName: nameSchema,
+  lastName: nameSchema,
 })
 
 export type PersonalDetailsFormValues = z.infer<typeof PersonalDetailsFormSchema>
 
+const mapFormValuesToRequestBody = ({ firstName, lastName }: PersonalDetailsFormValues) => ({
+  firstName: firstName.trim() || null,
+  lastName: lastName.trim() || null,
+})
+
 export interface UsePersonalDetailsFormProps {
-  user: UserModel
-  accessToken: string
-  onSuccess?: () => void
+  user: User
 }
 
-export const usePersonalDetailsForm = ({
-  user,
-  accessToken,
-  onSuccess,
-}: UsePersonalDetailsFormProps) => {
+export const usePersonalDetailsForm = ({ user }: UsePersonalDetailsFormProps) => {
   const intl = useIntl()
-  const [isTransiting] = useTransition()
-
-  const { firstName, lastName } = user ?? {}
+  const router = useRouter()
+  const { data: session } = useSession()
 
   const form = useForm<PersonalDetailsFormValues>({
     defaultValues: {
-      firstName: firstName ?? '',
-      lastName: lastName ?? '',
+      firstName: user.firstName ?? '',
+      lastName: user.lastName ?? '',
     },
     resolver: zodResolver(PersonalDetailsFormSchema),
   })
 
-  const isPending = form.formState.isSubmitting || isTransiting
   const handleFormError = useHandleFormError(form.setError)
 
-  const handleSubmit = form.handleSubmit(async (values: PersonalDetailsFormValues) => {
+  const save = useMutation({
+    mutationFn: (values: PersonalDetailsFormValues) =>
+      updateUser(session?.accessToken ?? '', mapFormValuesToRequestBody(values)),
+  })
+
+  const handleSubmit = form.handleSubmit(async (values) => {
     try {
-      await updateUser({ body: values, headers: setAuthorization(accessToken ?? '') })
+      await save.mutateAsync(values)
 
-      onSuccess?.()
-
+      form.reset({ firstName: values.firstName.trim(), lastName: values.lastName.trim() })
+      router.refresh()
       toast({
         variant: 'success',
         description: intl.formatMessage({
@@ -66,5 +74,5 @@ export const usePersonalDetailsForm = ({
     }
   })
 
-  return { form, isPending, handleSubmit }
+  return { form, isPending: save.isPending, handleSubmit }
 }

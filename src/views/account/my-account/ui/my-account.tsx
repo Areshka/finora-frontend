@@ -1,47 +1,32 @@
-'use client'
-
-import { useIntl } from 'react-intl'
 import { ChangePasswordForm } from '@/features/account/change-password'
 import { ContactDetailsForm } from '@/features/account/contact-details'
 import { DeleteAccount } from '@/features/account/delete-account'
 import { PersonalDetailsForm } from '@/features/account/personal-details'
 
-import { GetUserApi } from '@/entities/user'
-
+import { FormattedMessage } from '@/shared/components/intl'
 import { Separator } from '@/shared/components/ui/separator'
 import { Text } from '@/shared/components/ui/text'
-import { useRouter } from 'next/navigation'
+
+import type { User } from '@/entities/user'
 
 interface MyAccountProps {
-  accessToken: string
-  user: GetUserApi['response']['data']
+  user: User
 }
 
-export const MyAccount = ({ accessToken, user }: MyAccountProps) => {
-  const intl = useIntl()
-  const router = useRouter()
-  const refresh = () => router.refresh()
+export const MyAccount = ({ user }: MyAccountProps) => (
+  <section className="flex min-w-0 flex-col gap-6 md:gap-8">
+    <Text as="h2" variant="h4" weight="semibold">
+      <FormattedMessage id="account.title" defaultMessage="My Account" />
+    </Text>
 
-  return (
-    <section className="flex flex-col gap-6 md:gap-8">
-      <Text as="h2" variant="h4" weight="semibold">
-        {intl.formatMessage({ id: 'account.title', defaultMessage: 'My Account' })}
-      </Text>
-
-      <div className="px-1 flex flex-col gap-6 md:gap-8">
-        <PersonalDetailsForm user={user} accessToken={accessToken} onSuccess={refresh} />
-        <Separator />
-        <ContactDetailsForm user={user} accessToken={accessToken} onSuccess={refresh} />
-        <Separator />
-        <ChangePasswordForm accessToken={accessToken ?? ''} onSuccess={refresh} />
-        <Separator />
-        <DeleteAccount
-          accessToken={accessToken ?? ''}
-          onSuccess={() => {
-            router.push('/')
-          }}
-        />
-      </div>
-    </section>
-  )
-}
+    <div className="flex min-w-0 flex-col gap-6 px-1 md:gap-8">
+      <PersonalDetailsForm user={user} />
+      <Separator />
+      <ContactDetailsForm user={user} />
+      <Separator />
+      <ChangePasswordForm hasPassword={user.hasPassword} />
+      <Separator />
+      <DeleteAccount hasPassword={user.hasPassword} />
+    </div>
+  </section>
+)

@@ -471,6 +471,8 @@ export interface components {
                 lastName: string | null;
                 phoneNumber: string | null;
                 avatar: string | null;
+                /** @description False for an account made with Google that has not set a password yet */
+                hasPassword: boolean;
                 createdAt: string;
                 updatedAt: string;
             };
@@ -478,17 +480,21 @@ export interface components {
         UpdateUserRequest: {
             firstName?: string | null;
             lastName?: string | null;
-            phoneNumber?: string;
-            avatar?: string | null;
+            phoneNumber?: (string | "") | null;
         };
         ChangePasswordRequest: {
-            currentPassword: string;
+            /** @description Required when the account has a password; ignored when it has none */
+            currentPassword?: string;
             newPassword: unknown & unknown & unknown;
             confirmPassword: string;
         };
         SuccessResponse: {
             success: boolean;
             timestamp: string;
+        };
+        DeleteAccountRequest: {
+            /** @description Required when the account has a password */
+            currentPassword?: string;
         };
         CategoriesResponse: {
             data: {
@@ -1156,6 +1162,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     UserController_deleteAccount: {
@@ -1165,7 +1179,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -1176,6 +1194,41 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The account changed meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A wrong or missing current password */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many wrong passwords */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1207,6 +1260,14 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1253,7 +1314,34 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The password changed meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A wrong or missing current password, or a new one equal to it */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Five wrong passwords in a row; sign-in is paused too */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

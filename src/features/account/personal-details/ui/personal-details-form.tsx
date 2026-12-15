@@ -20,13 +20,13 @@ import { UsePersonalDetailsFormProps, usePersonalDetailsForm } from '../model/fo
 
 type PersonalDetailsFormProps = UsePersonalDetailsFormProps
 
-export const PersonalDetailsForm = ({ user, accessToken, onSuccess }: PersonalDetailsFormProps) => {
+export const PersonalDetailsForm = ({ user }: PersonalDetailsFormProps) => {
   const intl = useIntl()
-  const { form, isPending, handleSubmit } = usePersonalDetailsForm({ user, accessToken, onSuccess })
+  const { form, isPending, handleSubmit } = usePersonalDetailsForm({ user })
 
   return (
     <Form {...form}>
-      <FormContainer onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <FormContainer onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-6">
         <Text as="h3" variant="h5" weight="semibold" className="text-foreground">
           {intl.formatMessage({ id: 'account.personal.title', defaultMessage: 'Personal Data' })}
         </Text>
@@ -37,7 +37,7 @@ export const PersonalDetailsForm = ({ user, accessToken, onSuccess }: PersonalDe
             name="firstName"
             render={({ field }) => (
               <FormItem className="w-full">
-                <FormLabel required>
+                <FormLabel>
                   {intl.formatMessage({
                     id: 'account.personal.firstName',
                     defaultMessage: 'First Name',
@@ -62,7 +62,7 @@ export const PersonalDetailsForm = ({ user, accessToken, onSuccess }: PersonalDe
             name="lastName"
             render={({ field }) => (
               <FormItem className="w-full">
-                <FormLabel required>
+                <FormLabel>
                   {intl.formatMessage({
                     id: 'account.personal.lastName',
                     defaultMessage: 'Last Name',
