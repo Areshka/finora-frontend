@@ -251,3 +251,20 @@ test('is translated and has no horizontal scroll on a phone (INV-2, INV-3)', asy
   await dialog.locator('input[name="confirmation"]').fill('delete')
   await expect(dialog.getByRole('button', { name: 'Delete Account' })).toBeEnabled()
 })
+
+test('switches the theme and the language, and counts what the account holds', async ({ page }) => {
+  await account(page, 'preferences')
+
+  await expect(page.getByText('Імпортовані операції')).toBeVisible()
+
+  await page.locator('#account-theme').click()
+  await page.getByRole('option', { name: 'Темна' }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+
+  await page.getByRole('combobox').filter({ hasText: 'Українська' }).click()
+  await page.getByRole('option', { name: 'Англійська' }).click()
+  await expect(page).toHaveURL(/\/en\/account\/my-account$/)
+  await expect(page.getByRole('heading', { name: 'My Account' })).toBeVisible()
+})
