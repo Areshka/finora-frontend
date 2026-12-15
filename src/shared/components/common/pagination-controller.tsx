@@ -51,6 +51,7 @@ export const PaginationController = ({
           isDisabled={isDisabled}
           asChild
           size={isNavigation ? 'md' : 'icon'}
+          className={isNavigation ? undefined : 'h-11 w-11'}
           onClick={(e) => {
             if (onChangePage) {
               e.preventDefault()
@@ -79,7 +80,7 @@ export const PaginationController = ({
           e?.preventDefault()
           onChangePage?.(pageNumber)
         }}
-        className={isNavigation ? 'flex items-center gap-1' : undefined}
+        className={isNavigation ? 'flex items-center gap-1' : 'h-11 w-11'}
       >
         {children}
       </Button>
