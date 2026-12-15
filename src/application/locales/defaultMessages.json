@@ -1,7 +1,5 @@
 {
   "account.contact.emailLocked": "The email cannot be changed.",
-  "account.contact.success": "Your contact details has been updated successfully",
-  "account.contact.title": "Contact Data",
   "account.delete.confirm": "Are you sure you want to delete your account?",
   "account.delete.title": "Delete Account",
   "account.delete.typeWord": "Type {word} to confirm",

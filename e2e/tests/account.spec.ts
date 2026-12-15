@@ -64,17 +64,16 @@ test('shows the data, saves the name and the phone, clears the phone (REQ-01, 02
 
   await firstName(page).fill('Олена')
   await lastName(page).fill('Шевченко')
+  await phone(page).fill('+380501234567')
   const request = page.waitForRequest((req) => req.method() === 'PATCH')
   await save(page, 'input[name="firstName"]')
+  // One request with the three fields, and no email
   expect(JSON.parse((await request).postData() ?? '{}')).toEqual({
     firstName: 'Олена',
     lastName: 'Шевченко',
+    phoneNumber: '+380501234567',
   })
   await expect(page.getByText('Особисті дані оновлено')).toBeVisible()
-
-  await phone(page).fill('+380501234567')
-  await save(page, 'input[type="tel"]')
-  await expect(page.getByText('Контактні дані оновлено')).toBeVisible()
 
   await page.reload()
   await expect(firstName(page)).toHaveValue('Олена')
@@ -85,8 +84,12 @@ test('shows the data, saves the name and the phone, clears the phone (REQ-01, 02
   await phone(page).fill('')
   const clear = page.waitForRequest((req) => req.method() === 'PATCH')
   await save(page, 'input[type="tel"]')
-  expect(JSON.parse((await clear).postData() ?? '{}')).toEqual({ phoneNumber: null })
-  await expect(page.getByText('Контактні дані оновлено')).toBeVisible()
+  expect(JSON.parse((await clear).postData() ?? '{}')).toEqual({
+    firstName: 'Олена',
+    lastName: 'Шевченко',
+    phoneNumber: null,
+  })
+  await expect(page.getByText('Особисті дані оновлено')).toBeVisible()
   await page.reload()
   await expect(phone(page)).toHaveValue('')
 })

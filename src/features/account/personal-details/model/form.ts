@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useForm } from 'react-hook-form'
+import { isValidPhoneNumber } from 'react-phone-number-input'
 import { useIntl } from 'react-intl'
 import { z } from 'zod'
 
@@ -19,17 +20,30 @@ const nameSchema = z
   .string()
   .refine((value) => value.trim().length <= NAME_MAX, 'Should be 100 characters or less')
 
-// Both names are optional: an empty one clears the stored value
+// The email is shown, never edited or sent. Names and phone are optional: an empty one clears
+// the stored value
 export const PersonalDetailsFormSchema = z.object({
   firstName: nameSchema,
   lastName: nameSchema,
+  phoneNumber: z
+    .string()
+    .refine((value) => !value || /^\+[1-9]\d{1,14}$/.test(value), {
+      error: 'Please enter a valid phone number',
+      abort: true,
+    })
+    .refine((value) => !value || isValidPhoneNumber(value), { error: 'Invalid phone number' }),
 })
 
 export type PersonalDetailsFormValues = z.infer<typeof PersonalDetailsFormSchema>
 
-const mapFormValuesToRequestBody = ({ firstName, lastName }: PersonalDetailsFormValues) => ({
+const mapFormValuesToRequestBody = ({
+  firstName,
+  lastName,
+  phoneNumber,
+}: PersonalDetailsFormValues) => ({
   firstName: firstName.trim() || null,
   lastName: lastName.trim() || null,
+  phoneNumber: phoneNumber || null,
 })
 
 export interface UsePersonalDetailsFormProps {
@@ -45,6 +59,7 @@ export const usePersonalDetailsForm = ({ user }: UsePersonalDetailsFormProps) =>
     defaultValues: {
       firstName: user.firstName ?? '',
       lastName: user.lastName ?? '',
+      phoneNumber: user.phoneNumber ?? '',
     },
     resolver: zodResolver(PersonalDetailsFormSchema),
   })
@@ -60,7 +75,11 @@ export const usePersonalDetailsForm = ({ user }: UsePersonalDetailsFormProps) =>
     try {
       await save.mutateAsync(values)
 
-      form.reset({ firstName: values.firstName.trim(), lastName: values.lastName.trim() })
+      form.reset({
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        phoneNumber: values.phoneNumber,
+      })
       router.refresh()
       toast({
         variant: 'success',

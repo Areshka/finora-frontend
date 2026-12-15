@@ -1,5 +1,4 @@
 import { ChangePasswordForm } from '@/features/account/change-password'
-import { ContactDetailsForm } from '@/features/account/contact-details'
 import { DeleteAccount } from '@/features/account/delete-account'
 import { PersonalDetailsForm } from '@/features/account/personal-details'
 
@@ -21,8 +20,6 @@ export const MyAccount = ({ user }: MyAccountProps) => (
 
     <div className="flex min-w-0 flex-col gap-6 px-1 md:gap-8">
       <PersonalDetailsForm user={user} />
-      <Separator />
-      <ContactDetailsForm user={user} />
       <Separator />
       <ChangePasswordForm hasPassword={user.hasPassword} />
       <Separator />

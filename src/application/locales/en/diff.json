@@ -1,5 +1,8 @@
 {
-  "deletedKeys": {},
+  "deletedKeys": {
+    "account.contact.success": "Your contact details has been updated successfully",
+    "account.contact.title": "Contact Data"
+  },
   "addedKeys": {},
   "unresolvedKeys": {}
 }

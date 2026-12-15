@@ -1,7 +1,5 @@
 {
   "account.contact.emailLocked": "Ел. пошту змінити не можна.",
-  "account.contact.success": "Контактні дані оновлено",
-  "account.contact.title": "Контактні дані",
   "account.delete.confirm": "Ви справді хочете видалити акаунт?",
   "account.delete.title": "Видалити акаунт",
   "account.delete.typeWord": "Введіть {word} для підтвердження",
