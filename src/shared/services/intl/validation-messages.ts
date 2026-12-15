@@ -51,6 +51,16 @@ const messages = defineMessages({
     id: 'api.tooManyCodes',
     defaultMessage: 'Too many codes today. Try again tomorrow',
   },
+  notAStatement: {
+    id: 'api.notAStatement',
+    defaultMessage: 'This file is not a PrivatBank statement',
+  },
+  unreadableRow: {
+    id: 'api.unreadableRow',
+    defaultMessage: 'A row of the statement could not be read',
+  },
+  fileTooLarge: { id: 'api.fileTooLarge', defaultMessage: 'File too large' },
+  confirmEmail: { id: 'api.confirmEmail', defaultMessage: 'Confirm your email first' },
   serverError: { id: 'api.serverError', defaultMessage: 'Internal server error' },
   tooManyRequests: {
     id: 'api.tooManyRequests',
