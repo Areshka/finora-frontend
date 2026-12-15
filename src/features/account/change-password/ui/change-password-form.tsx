@@ -28,7 +28,7 @@ export const ChangePasswordForm = ({ hasPassword }: ChangePasswordFormProps) => 
 
   return (
     <Form {...form}>
-      <FormContainer onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-6">
+      <FormContainer onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-6 md:max-w-md">
         <Text as="h3" variant="h5" weight="semibold" className="text-foreground">
           {hasPassword
             ? intl.formatMessage({

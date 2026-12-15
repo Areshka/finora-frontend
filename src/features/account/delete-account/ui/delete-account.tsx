@@ -131,11 +131,19 @@ export const DeleteAccount = ({ hasPassword }: DeleteAccountProps) => {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <Box className="flex flex-col items-start gap-6">
-      <Text as="h3" variant="h5" weight="semibold" className="text-foreground">
-        <FormattedMessage id="account.delete.title" defaultMessage="Delete Account" />
-      </Text>
-      <Button variant="destructive" onClick={() => setIsOpen(true)}>
+    <Box className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <Box className="flex min-w-0 flex-col gap-1">
+        <Text as="h3" variant="h5" weight="semibold" className="text-foreground">
+          <FormattedMessage id="account.delete.title" defaultMessage="Delete Account" />
+        </Text>
+        <Text as="p" variant="body5" className="text-muted-foreground">
+          <FormattedMessage
+            id="account.delete.description"
+            defaultMessage="Permanently remove your account with all operations, categories and imports."
+          />
+        </Text>
+      </Box>
+      <Button variant="destructive" className="shrink-0 self-start" onClick={() => setIsOpen(true)}>
         <FormattedMessage id="account.delete.title" defaultMessage="Delete Account" />
       </Button>
       {isOpen ? (

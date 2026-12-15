@@ -1,6 +1,7 @@
 {
   "account.contact.emailLocked": "The email cannot be changed.",
   "account.delete.confirm": "Are you sure you want to delete your account?",
+  "account.delete.description": "Permanently remove your account with all operations, categories and imports.",
   "account.delete.title": "Delete Account",
   "account.delete.typeWord": "Type {word} to confirm",
   "account.delete.warning": "This action cannot be undone. This will permanently delete your account and all your data: operations, categories and imports.",

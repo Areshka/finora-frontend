@@ -35,7 +35,7 @@ export const PersonalDetailsForm = ({ user }: PersonalDetailsFormProps) => {
           {intl.formatMessage({ id: 'account.personal.title', defaultMessage: 'Personal Data' })}
         </Text>
 
-        <Box className="gap-6">
+        <Box className="grid gap-6 md:grid-cols-2">
           <FormField
             control={form.control}
             name="firstName"

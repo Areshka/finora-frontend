@@ -1,29 +1,54 @@
+import { UserRound } from 'lucide-react'
+
 import { ChangePasswordForm } from '@/features/account/change-password'
 import { DeleteAccount } from '@/features/account/delete-account'
 import { PersonalDetailsForm } from '@/features/account/personal-details'
 
-import { FormattedMessage } from '@/shared/components/intl'
-import { Separator } from '@/shared/components/ui/separator'
-import { Text } from '@/shared/components/ui/text'
-
 import type { User } from '@/entities/user'
+
+import { FormattedMessage } from '@/shared/components/intl'
+import { Icon } from '@/shared/components/primitives/icon'
+import { Card } from '@/shared/components/ui/card'
+import { Text } from '@/shared/components/ui/text'
+import { cn } from '@/shared/lib/utils'
 
 interface MyAccountProps {
   user: User
 }
 
-export const MyAccount = ({ user }: MyAccountProps) => (
-  <section className="flex min-w-0 flex-col gap-6 md:gap-8">
-    <Text as="h2" variant="h4" weight="semibold">
-      <FormattedMessage id="account.title" defaultMessage="My Account" />
-    </Text>
+const SECTION = 'p-5 md:p-6'
 
-    <div className="flex min-w-0 flex-col gap-6 px-1 md:gap-8">
-      <PersonalDetailsForm user={user} />
-      <Separator />
-      <ChangePasswordForm hasPassword={user.hasPassword} />
-      <Separator />
-      <DeleteAccount hasPassword={user.hasPassword} />
-    </div>
-  </section>
-)
+export const MyAccount = ({ user }: MyAccountProps) => {
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ')
+
+  return (
+    <section className="flex min-w-0 flex-col gap-6">
+      <header className="flex min-w-0 flex-row items-center gap-4">
+        <span
+          aria-hidden
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
+        >
+          <Icon as={UserRound} className="h-6 w-6" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Text as="h2" variant="h4" weight="semibold" className="wrap-anywhere">
+            <FormattedMessage id="account.title" defaultMessage="My Account" />
+          </Text>
+          <Text as="p" variant="body4" className="wrap-anywhere text-muted-foreground">
+            {name ? `${name} · ${user.email}` : user.email}
+          </Text>
+        </div>
+      </header>
+
+      <Card className={SECTION}>
+        <PersonalDetailsForm user={user} />
+      </Card>
+      <Card className={SECTION}>
+        <ChangePasswordForm hasPassword={user.hasPassword} />
+      </Card>
+      <Card className={cn(SECTION, 'border-destructive/30')}>
+        <DeleteAccount hasPassword={user.hasPassword} />
+      </Card>
+    </section>
+  )
+}
