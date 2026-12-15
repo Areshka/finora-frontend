@@ -1,6 +1,7 @@
 'use client'
 
 import { useIntl } from 'react-intl'
+import { useSession } from 'next-auth/react'
 import { Link } from '@/shared/components/ui/link'
 import { Text } from '@/shared/components/ui/text'
 
@@ -12,6 +13,8 @@ interface NavigationProps {
 
 export const MobileNavigation = ({ onClose }: NavigationProps) => {
   const intl = useIntl()
+  const { status } = useSession()
+  const links = status === 'authenticated' ? mainLinks : []
 
   return (
     <nav className="flex flex-col gap-8">
@@ -20,7 +23,7 @@ export const MobileNavigation = ({ onClose }: NavigationProps) => {
           {intl.formatMessage({ id: 'nav.menu', defaultMessage: 'Menu' })}
         </Text>
 
-        {mainLinks.map(({ href, label, prefetch }) => {
+        {links.map(({ href, label, prefetch }) => {
           return (
             <Link
               key={href}
