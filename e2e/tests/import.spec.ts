@@ -381,6 +381,6 @@ test('opens the new pages from the menu (REQ-23)', async ({ page }) => {
 
   const menu = page.getByRole('button', { name: 'Відкрити меню' })
   if (await menu.isVisible()) await menu.click()
-  await page.getByRole('link', { name: 'Імпорт' }).click()
+  await page.getByRole('link', { name: 'Імпорт', exact: true }).click()
   await expect(page).toHaveURL(/\/import$/)
 })

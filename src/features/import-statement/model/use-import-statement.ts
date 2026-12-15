@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { getSession, useSession } from 'next-auth/react'
 import { useCallback, useState } from 'react'
-import { useIntl } from 'react-intl'
+import { type IntlShape, useIntl } from 'react-intl'
 
 import { toast } from '@/shared/components/ui/toaster'
 import { ApiError } from '@/shared/services/api'
@@ -22,8 +22,57 @@ const refusedRows = (error: unknown): number[] => {
   })
 }
 
-export const isMissingCategory = (operation: PreviewedOperation, categoryId?: string) =>
-  operation.type === 'expense' && !operation.imported && !categoryId
+/** An answer to the question about a match: true is "the same operation", false is "different". */
+export type MatchAnswers = Record<number, boolean>
+
+/** A row the person must still answer about: a manual operation may be the same one. */
+export const needsAnswer = (operation: PreviewedOperation, answer?: boolean) =>
+  !!operation.possibleMatch && !operation.imported && answer === undefined
+
+/** A row that is the same as a manual operation is not saved, so it needs no category. */
+export const isMissingCategory = (
+  operation: PreviewedOperation,
+  categoryId?: string,
+  answer?: boolean,
+) => operation.type === 'expense' && !operation.imported && !categoryId && answer !== true
+
+const markedMessage = (
+  rows: number[],
+  operations: PreviewedOperation[],
+  answers: MatchAnswers,
+  choices: Record<number, string>,
+  intl: IntlShape,
+) => {
+  const isUnanswered = rows.some((row) => {
+    const operation = operations[row]
+
+    return !!operation && needsAnswer(operation, answers[row])
+  })
+  const isUncategorised = rows.some((row) => {
+    const operation = operations[row]
+
+    return !!operation && isMissingCategory(operation, choices[row], answers[row])
+  })
+
+  if (isUnanswered && isUncategorised) {
+    return intl.formatMessage({
+      id: 'import.missingBoth',
+      defaultMessage: 'Choose a category for every expense and answer every question',
+    })
+  }
+
+  if (isUnanswered) {
+    return intl.formatMessage({
+      id: 'import.missingAnswers',
+      defaultMessage: 'Answer whether each pair of operations is the same',
+    })
+  }
+
+  return intl.formatMessage({
+    id: 'import.missingCategories',
+    defaultMessage: 'Choose a category for every expense',
+  })
+}
 
 interface UseImportStatement {
   /** Called once saved, with the month of the newest operation of the statement. */
@@ -38,6 +87,7 @@ export const useImportStatement = ({ onSaved }: UseImportStatement) => {
 
   const [file, setFile] = useState<File | null>(null)
   const [choices, setChoices] = useState<Record<number, string>>({})
+  const [answers, setAnswers] = useState<MatchAnswers>({})
   const [markedRows, setMarkedRows] = useState<number[]>([])
 
   const preview = useMutation({
@@ -59,14 +109,23 @@ export const useImportStatement = ({ onSaved }: UseImportStatement) => {
         accessToken,
         // The whole list: the API counts equal rows against the ones saved before
         operations.map(
-          ({ occurredAt, cardLast4, description, bankCategory, amount, type }, row) => ({
-            occurredAt,
-            cardLast4,
-            description,
-            bankCategory,
-            amount,
-            categoryId: type === 'expense' ? (choices[row] ?? null) : null,
-          }),
+          (
+            { occurredAt, cardLast4, description, bankCategory, amount, type, possibleMatch },
+            row,
+          ) => {
+            const isSame = answers[row] === true
+
+            return {
+              occurredAt,
+              cardLast4,
+              description,
+              bankCategory,
+              amount,
+              categoryId: type === 'expense' && !isSame ? (choices[row] ?? null) : null,
+              // "The same" keeps the manual operation and does not save this row
+              ...(isSame && possibleMatch ? { sameAsOperationId: possibleMatch.id } : {}),
+            }
+          },
         ),
       ),
     onSuccess: ({ saved, alreadyImported }, operations) => {
@@ -109,6 +168,7 @@ export const useImportStatement = ({ onSaved }: UseImportStatement) => {
   const chooseFile = (chosen: File | null) => {
     setFile(chosen)
     setChoices({})
+    setAnswers({})
     setMarkedRows([])
     confirm.reset()
     preview.reset()
@@ -120,11 +180,22 @@ export const useImportStatement = ({ onSaved }: UseImportStatement) => {
     setMarkedRows((current) => current.filter((marked) => marked !== row))
   }, [])
 
-  /** Saves the list, or marks the expenses without a category and returns the first of them. */
+  const answerMatch = useCallback((row: number, isSame: boolean) => {
+    setAnswers((current) => ({ ...current, [row]: isSame }))
+    setMarkedRows((current) => current.filter((marked) => marked !== row))
+  }, [])
+
+  /**
+   * Saves the list, or marks the rows without a category or an answer and returns the first of
+   * them, in the whole list.
+   */
   const save = (): number | undefined => {
     const operations = preview.data?.operations ?? []
     const missing = operations.flatMap((operation, row) =>
-      isMissingCategory(operation, choices[row]) ? [row] : [],
+      isMissingCategory(operation, choices[row], answers[row]) ||
+      needsAnswer(operation, answers[row])
+        ? [row]
+        : [],
     )
 
     setMarkedRows(missing)
@@ -145,11 +216,10 @@ export const useImportStatement = ({ onSaved }: UseImportStatement) => {
     markedRows,
     save,
     isSaving: confirm.isPending || confirm.isSuccess,
+    answers,
+    answerMatch,
     saveError: markedRows.length
-      ? intl.formatMessage({
-          id: 'import.missingCategories',
-          defaultMessage: 'Choose a category for every expense',
-        })
+      ? markedMessage(markedRows, preview.data?.operations ?? [], answers, choices, intl)
       : errorText(confirm.error),
   }
 }

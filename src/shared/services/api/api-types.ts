@@ -269,8 +269,24 @@ export interface paths {
         };
         get: operations["CategoryController_list"];
         put?: never;
-        post?: never;
+        post: operations["CategoryController_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["CategoryController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -299,10 +315,26 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["ImportController_list"];
         put?: never;
         post: operations["ImportController_confirm"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ImportController_cancel"];
         options?: never;
         head?: never;
         patch?: never;
@@ -317,8 +349,24 @@ export interface paths {
         };
         get: operations["OperationController_list"];
         put?: never;
-        post?: never;
+        post: operations["OperationController_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OperationController_update"];
+        post?: never;
+        delete: operations["OperationController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -447,7 +495,25 @@ export interface components {
                 id: string;
                 /** @description As stored; not translated */
                 name: string;
+                /** @description A key of the icon set; null means the icon follows the name */
+                icon: ("shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart") | null;
             }[];
+        };
+        CreateCategoryRequest: {
+            /** @description Unique in the account, any case */
+            name: string;
+            /**
+             * @description Left out, the icon follows the name
+             * @enum {string}
+             */
+            icon?: "shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart";
+        };
+        CategoryResponse: {
+            id: string;
+            /** @description As stored; not translated */
+            name: string;
+            /** @description A key of the icon set; null means the icon follows the name */
+            icon: ("shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart") | null;
         };
         ImportPreviewResponse: {
             operations: {
@@ -464,9 +530,28 @@ export interface components {
                 categoryId: string | null;
                 /** @description Saved by an earlier import, so it will not be saved again */
                 imported: boolean;
+                /** @description Only when a manual operation this row may be the same as; the person is asked */
+                possibleMatch?: {
+                    id: string;
+                    occurredAt: string;
+                    /** @description Signed, with two decimals */
+                    amount: string;
+                    description: string;
+                    categoryId: string | null;
+                };
             }[];
             /** @description Rows of a card that is not in hryvnias, left out */
             skippedForeignCurrency: number;
+        };
+        ImportsResponse: {
+            /** @description Newest first, up to 100 */
+            data: {
+                id: string;
+                /** @description When the import was saved, ISO 8601 */
+                createdAt: string;
+                /** @description Operations it still holds */
+                operations: number;
+            }[];
         };
         ConfirmImportRequest: {
             operations: {
@@ -478,6 +563,8 @@ export interface components {
                 /** @description Signed amount in hryvnias with two decimals; negative is money out */
                 amount: string;
                 categoryId: string | null;
+                /** @description The manual operation this row is the same as; the row is not saved */
+                sameAsOperationId?: string | null;
             }[];
         };
         ImportResultResponse: {
@@ -508,6 +595,46 @@ export interface components {
                 income: string;
                 expenses: string;
             };
+        };
+        CreateOperationRequest: {
+            /** @description Calendar date, `YYYY-MM-DD`, from 2000 to 2100 */
+            date: string;
+            /** @description Above zero, up to two decimals, in hryvnias; the sign comes from the type */
+            amount: string;
+            /** @description Required for an expense; an income and a transfer have none */
+            categoryId?: string | null;
+            /** @description Up to 500 characters */
+            description?: string;
+            /** @enum {string} */
+            type: "expense" | "income";
+        };
+        OperationResponse: {
+            categoryId: string | null;
+            /** @description Wall-clock time of the statement, without a time zone */
+            occurredAt: string;
+            cardLast4: string | null;
+            description: string;
+            bankCategory: string;
+            /** @description Signed amount in hryvnias with two decimals; negative is money out */
+            amount: string;
+            id: string;
+            /** @enum {string} */
+            type: "expense" | "income" | "transfer";
+        };
+        UpdateOperationRequest: {
+            /** @description Calendar date, `YYYY-MM-DD`, from 2000 to 2100 */
+            date: string;
+            /** @description Above zero, up to two decimals, in hryvnias; the sign comes from the type */
+            amount: string;
+            /** @description Required for an expense; an income and a transfer have none */
+            categoryId?: string | null;
+            /** @description Up to 500 characters */
+            description?: string;
+            /**
+             * @description A transfer stays `transfer`; any other can be `expense` or `income`
+             * @enum {string}
+             */
+            type: "expense" | "income" | "transfer";
         };
     };
     responses: never;
@@ -1169,6 +1296,133 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    CategoryController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The name is taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    CategoryController_remove: {
+        parameters: {
+            query?: {
+                /** @description Another category of the account that takes the operations; needed if it has any */
+                moveTo?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description It holds operations and no `moveTo` is given, or it changed meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     ImportController_preview: {
@@ -1232,6 +1486,49 @@ export interface operations {
             };
         };
     };
+    ImportController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportsResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     ImportController_confirm: {
         parameters: {
             query?: never;
@@ -1262,6 +1559,67 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A row is not the same as its operation */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ImportController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or already cancelled */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1310,6 +1668,161 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    OperationController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOperationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    OperationController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOperationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    OperationController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

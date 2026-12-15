@@ -59,6 +59,14 @@ const messages = defineMessages({
     id: 'api.unreadableRow',
     defaultMessage: 'A row of the statement could not be read',
   },
+  categoryExists: {
+    id: 'api.categoryExists',
+    defaultMessage: 'This category already exists',
+  },
+  notTheSame: {
+    id: 'api.notTheSame',
+    defaultMessage: 'This row is not the same as that operation',
+  },
   fileTooLarge: { id: 'api.fileTooLarge', defaultMessage: 'File too large' },
   confirmEmail: { id: 'api.confirmEmail', defaultMessage: 'Confirm your email first' },
   serverError: { id: 'api.serverError', defaultMessage: 'Internal server error' },

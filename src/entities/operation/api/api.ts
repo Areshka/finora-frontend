@@ -19,3 +19,44 @@ export const getOperations = async (accessToken: string, month: string, page: nu
 
   return response.data
 }
+
+export type CreateOperationApi = ApiEndpointType<'/api/v1/operations', 'post'>
+export type OperationInput = NonNullable<CreateOperationApi['Body']>
+export type UpdateOperationApi = ApiEndpointType<'/api/v1/operations/{id}', 'put'>
+export type UpdateOperationInput = NonNullable<UpdateOperationApi['Body']>
+
+/** A manual operation: `date` is `YYYY-MM-DD`, `amount` is above zero, the type gives the sign. */
+export const createOperation = async (accessToken: string, body: OperationInput) => {
+  const response = await client.POST('/api/v1/operations', {
+    headers: setAuthorization(accessToken),
+    body,
+  })
+
+  if (!response.data) throw new Error('Empty response')
+
+  return response.data
+}
+
+/** Replaces the values of an operation. */
+export const updateOperation = async (
+  accessToken: string,
+  id: string,
+  body: UpdateOperationInput,
+) => {
+  const response = await client.PUT('/api/v1/operations/{id}', {
+    headers: setAuthorization(accessToken),
+    params: { path: { id } },
+    body,
+  })
+
+  if (!response.data) throw new Error('Empty response')
+
+  return response.data
+}
+
+export const deleteOperation = async (accessToken: string, id: string) => {
+  await client.DELETE('/api/v1/operations/{id}', {
+    headers: setAuthorization(accessToken),
+    params: { path: { id } },
+  })
+}

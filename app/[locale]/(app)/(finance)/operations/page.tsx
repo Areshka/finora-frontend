@@ -56,7 +56,7 @@ const OperationsPage = async ({ params, searchParams }: OperationsPageProps) => 
       month={month}
       page={page}
       operations={operations}
-      categories={categories.map(({ id, name }) => ({ id, name }))}
+      categories={categories.map(({ id, name, icon }) => ({ id, name, icon }))}
     />
   )
 }
