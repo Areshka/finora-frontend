@@ -8,19 +8,19 @@ import type { Operation } from '../api/api'
 export const formatAmount = ({ formatNumber }: Formatter<'formatNumber'>, amount: string) =>
   formatNumber(Number(amount), { style: 'currency', currency: 'UAH' })
 
-/** When, which card and the bank's word, as one line. The statement names no time zone, so the time is shown as written. */
-export const formatOperationDetails = (
+type OperationWhen = Pick<Operation, 'occurredAt'>
+type OperationMeta = Pick<Operation, 'cardLast4' | 'bankCategory'>
+
+/** The day and the time. The statement names no time zone, so the time is shown as written. */
+export const formatOperationDate = (
   { formatDate }: Formatter<'formatDate'>,
-  {
-    occurredAt,
-    cardLast4,
-    bankCategory,
-  }: Pick<Operation, 'occurredAt' | 'cardLast4' | 'bankCategory'>,
+  { occurredAt }: OperationWhen,
 ) =>
   [
-    formatDate(`${occurredAt}Z`, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }),
-    cardLast4 ? `•••• ${cardLast4}` : '',
-    bankCategory,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+    formatDate(`${occurredAt}Z`, { dateStyle: 'medium', timeZone: 'UTC' }),
+    formatDate(`${occurredAt}Z`, { timeStyle: 'short', timeZone: 'UTC' }),
+  ].join(' · ')
+
+/** Which card and the bank's word, as one line; empty when the statement gives neither. */
+export const formatOperationMeta = ({ cardLast4, bankCategory }: OperationMeta) =>
+  [cardLast4 ? `•••• ${cardLast4}` : '', bankCategory].filter(Boolean).join(' · ')

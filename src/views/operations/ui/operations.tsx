@@ -1,16 +1,21 @@
+import { ArrowDownLeft, ArrowUpRight, Receipt } from 'lucide-react'
+
 import { FormattedMessage } from '@/shared/components/intl'
 import type { Category } from '@/entities/category'
 import {
   formatAmount,
-  formatOperationDetails,
+  formatOperationDate,
+  formatOperationMeta,
   type OperationMonth,
   OperationSummary,
 } from '@/entities/operation'
 
+import { Icon } from '@/shared/components/primitives/icon'
 import { Badge } from '@/shared/components/ui/badge'
 import { Card } from '@/shared/components/ui/card'
-import { Empty, EmptyDescription } from '@/shared/components/ui/empty'
+import { Empty, EmptyDescription, EmptyMedia } from '@/shared/components/ui/empty'
 import { Text } from '@/shared/components/ui/text'
+import { cn } from '@/shared/lib/utils'
 import { getServerIntl } from '@/shared/services/intl/intl.server'
 import type { Locale } from '@/shared/services/intl/i18n.config'
 
@@ -41,37 +46,60 @@ export const Operations = async ({
   const totalPages = Math.max(1, Math.ceil(operations.total / operations.pageSize))
 
   return (
-    <section className="container-xl flex flex-col gap-6 py-6 md:py-10">
-      <Text as="h1" variant="h4" weight="semibold">
-        <FormattedMessage id="operations.title" defaultMessage="Operations" />
-      </Text>
-
+    <section className="container-md flex flex-col gap-6 py-6 md:py-10">
       <OperationsPending>
-        <MonthSwitcher
-          month={month}
-          label={intl.formatDate(`${month}-01T00:00:00Z`, {
-            month: 'long',
-            year: 'numeric',
-            timeZone: 'UTC',
-          })}
-        />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <Text as="h1" variant="h4" weight="semibold">
+            <FormattedMessage id="operations.title" defaultMessage="Operations" />
+          </Text>
+
+          <MonthSwitcher
+            month={month}
+            label={intl.formatDate(`${month}-01T00:00:00Z`, {
+              month: 'long',
+              year: 'numeric',
+              timeZone: 'UTC',
+            })}
+          />
+        </div>
 
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             {
               key: 'income',
+              icon: ArrowDownLeft,
+              chip: 'border-success-border bg-success text-success-foreground',
               label: <FormattedMessage id="operations.income" defaultMessage="Income" />,
               total: operations.totals.income,
             },
             {
               key: 'expenses',
+              icon: ArrowUpRight,
+              chip: 'bg-muted text-foreground',
               label: <FormattedMessage id="operations.expenses" defaultMessage="Expenses" />,
               total: operations.totals.expenses,
             },
-          ].map(({ key, label, total }) => (
-            <Card key={key} className="flex flex-col gap-1 p-4" data-testid={`total-${key}`}>
-              <dt className="text-body5-normal text-muted-foreground">{label}</dt>
-              <dd className="text-body2-semibold">{formatAmount(intl, total)}</dd>
+          ].map(({ key, icon, chip, label, total }) => (
+            <Card
+              key={key}
+              className="flex flex-row items-center gap-4 p-4"
+              data-testid={`total-${key}`}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-transparent',
+                  chip,
+                )}
+              >
+                <Icon as={icon} className="h-5 w-5" />
+              </span>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <dt className="text-body5-medium text-muted-foreground">{label}</dt>
+                <dd className="font-heading text-h5-semibold-mobile tabular-nums md:text-h5-semibold">
+                  {formatAmount(intl, total)}
+                </dd>
+              </div>
             </Card>
           ))}
         </dl>
@@ -79,23 +107,26 @@ export const Operations = async ({
         {operations.data.length ? (
           <OperationsList>
             {operations.data.map((operation) => (
-              <li key={operation.id} className="flex flex-col gap-2 rounded-theme-lg border p-3">
+              <li key={operation.id} className="p-4">
                 <OperationSummary
                   type={operation.type}
                   description={operation.description}
                   amount={formatAmount(intl, operation.amount)}
-                  details={formatOperationDetails(intl, operation)}
-                />
-                {operation.categoryId ? (
-                  <Badge variant="secondary" className="self-start">
-                    {names.get(operation.categoryId)}
-                  </Badge>
-                ) : null}
+                  date={formatOperationDate(intl, operation)}
+                  meta={formatOperationMeta(operation)}
+                >
+                  {operation.categoryId ? (
+                    <Badge variant="accent">{names.get(operation.categoryId)}</Badge>
+                  ) : null}
+                </OperationSummary>
               </li>
             ))}
           </OperationsList>
         ) : (
-          <Empty className="border">
+          <Empty className="border bg-card">
+            <EmptyMedia variant="icon">
+              <Icon as={Receipt} />
+            </EmptyMedia>
             <EmptyDescription>
               <FormattedMessage
                 id="operations.empty"

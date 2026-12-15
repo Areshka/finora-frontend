@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from 'react'
 
+import { ListChecks, TriangleAlert } from 'lucide-react'
+
 import { FormattedMessage } from '@/shared/components/intl'
 import type { Category } from '@/entities/category'
 import { OPERATIONS_PAGE_SIZE } from '@/entities/operation'
 
 import { PaginationController } from '@/shared/components/common/pagination-controller'
+import { Icon } from '@/shared/components/primitives/icon'
 import { Button } from '@/shared/components/ui/button'
 import { UploadFile } from '@/shared/components/ui/upload-file'
+import { cn } from '@/shared/lib/utils'
 
 import { isMissingCategory, useImportStatement } from '../model/use-import-statement'
 
@@ -98,26 +102,42 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
 
       {preview ? (
         <>
-          <div className="flex flex-col gap-1">
-            <p className="text-body4-medium">
-              <FormattedMessage
-                id="import.summary"
-                defaultMessage="Operations in the file: {total}. New: {added}. Without a category: {missing}"
-                values={{ total: operations.length, added, missing }}
-              />
-            </p>
-            {preview.skippedForeignCurrency ? (
-              <p className="text-body5-normal text-muted-foreground">
+          <div
+            className={cn(
+              'flex flex-row items-start gap-3 rounded-theme-lg border p-4',
+              missing ? 'border-warning-border bg-warning' : 'bg-card shadow-xs',
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                missing ? 'bg-background text-warning-foreground' : 'bg-accent text-foreground',
+              )}
+            >
+              <Icon as={missing ? TriangleAlert : ListChecks} className="h-5 w-5" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="text-body4-medium">
                 <FormattedMessage
-                  id="import.skipped"
-                  defaultMessage="Rows skipped because the card is not in hryvnias: {count}"
-                  values={{ count: preview.skippedForeignCurrency }}
+                  id="import.summary"
+                  defaultMessage="Operations in the file: {total}. New: {added}. Without a category: {missing}"
+                  values={{ total: operations.length, added, missing }}
                 />
               </p>
-            ) : null}
+              {preview.skippedForeignCurrency ? (
+                <p className="text-body5-normal text-muted-foreground">
+                  <FormattedMessage
+                    id="import.skipped"
+                    defaultMessage="Rows skipped because the card is not in hryvnias: {count}"
+                    values={{ count: preview.skippedForeignCurrency }}
+                  />
+                </p>
+              ) : null}
+            </div>
           </div>
 
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {shown.map((operation, index) => (
               <ReviewRow
                 key={first + index}
@@ -148,28 +168,36 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
             </div>
           ) : null}
 
-          <div className="sticky bottom-0 flex flex-col gap-2 bg-background border-t py-3">
+          <div className="sticky bottom-3 z-10 flex flex-col gap-2 rounded-theme-lg border bg-card p-3 shadow-lg sm:pl-4">
             {saveError ? (
-              <p role="alert" className="text-body5-normal text-destructive">
+              <p role="alert" className="text-body5-medium text-destructive">
                 {saveError}
               </p>
             ) : null}
-            {added ? null : (
-              <p className="text-body5-normal text-muted-foreground">
-                <FormattedMessage
-                  id="import.nothingNew"
-                  defaultMessage="There is nothing new to save"
-                />
+            <div className="flex flex-row items-center justify-between gap-3">
+              <p className="min-w-0 text-body5-normal text-muted-foreground">
+                {added ? (
+                  <FormattedMessage
+                    id="import.toSave"
+                    defaultMessage="To save: {added}"
+                    values={{ added }}
+                  />
+                ) : (
+                  <FormattedMessage
+                    id="import.nothingNew"
+                    defaultMessage="There is nothing new to save"
+                  />
+                )}
               </p>
-            )}
-            <Button
-              className="sm:self-start"
-              loading={isSaving}
-              disabled={!added}
-              onClick={handleSave}
-            >
-              <FormattedMessage id="import.save" defaultMessage="Save operations" />
-            </Button>
+              <Button
+                className="shrink-0"
+                loading={isSaving}
+                disabled={!added}
+                onClick={handleSave}
+              >
+                <FormattedMessage id="import.save" defaultMessage="Save operations" />
+              </Button>
+            </div>
           </div>
         </>
       ) : null}

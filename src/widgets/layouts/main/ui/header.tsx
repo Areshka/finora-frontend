@@ -6,23 +6,19 @@ import { MobileSidebarMenu } from './mobile-sidebar-menu'
 
 export const Header = () => {
   return (
-    <header className="flex flex-col py-4 z-50 w-full border-b h-20">
-      <div className="container-xl flex-1">
-        <div className="h-full grid grid-cols-2 md:grid-cols-5 items-center">
-          <div className="flex items-center">
-            <Logo />
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+      <div className="container-xl flex h-16 flex-row items-center gap-4 md:h-18 md:gap-6">
+        <Logo />
+
+        <DesktopNavigation className="md:ms-2" />
+
+        <div className="ms-auto flex flex-row items-center">
+          <div className="flex md:hidden">
+            <MobileSidebarMenu />
           </div>
 
-          <DesktopNavigation className="md:col-span-3" />
-
-          <div className="flex items-center justify-end gap-4">
-            <div className="flex md:hidden">
-              <MobileSidebarMenu />
-            </div>
-
-            <div className="hidden md:flex">
-              <DesktopMenu />
-            </div>
+          <div className="hidden md:flex">
+            <DesktopMenu />
           </div>
         </div>
       </div>

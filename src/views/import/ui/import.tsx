@@ -10,7 +10,7 @@ interface ImportProps {
 }
 
 export const Import = ({ categories }: ImportProps) => (
-  <section className="container-xl flex flex-col gap-6 py-6 md:py-10">
+  <section className="container-md flex flex-col gap-6 py-6 md:py-10">
     <Text as="h1" variant="h4" weight="semibold">
       <FormattedMessage id="import.title" defaultMessage="Import a statement" />
     </Text>

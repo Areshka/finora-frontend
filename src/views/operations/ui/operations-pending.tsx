@@ -35,7 +35,10 @@ export const OperationsList = ({ children }: { children: ReactNode }) => {
 
   return (
     <ul
-      className={cn('flex flex-col gap-2', isPending && 'opacity-60 transition-opacity')}
+      className={cn(
+        'flex flex-col divide-y overflow-hidden rounded-theme-lg border bg-card shadow-xs',
+        isPending && 'opacity-60 transition-opacity',
+      )}
       aria-busy={isPending}
     >
       {children}

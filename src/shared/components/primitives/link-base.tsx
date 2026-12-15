@@ -34,6 +34,7 @@ export interface LinkBaseProps extends BaseLinkProps, NextLinkSpecificProps {
   id?: string
   ariaLabel?: string
   ariaDescribedBy?: string
+  ariaCurrent?: React.AriaAttributes['aria-current']
   role?: string
   tabIndex?: number
   ref?: React.RefObject<HTMLAnchorElement>
@@ -58,6 +59,7 @@ export const LinkBase = ({
   id,
   ariaLabel,
   ariaDescribedBy,
+  ariaCurrent,
   role,
   tabIndex,
 }: LinkBaseProps) => {
@@ -104,6 +106,7 @@ export const LinkBase = ({
         id={id}
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
+        aria-current={ariaCurrent}
         role={role}
         tabIndex={tabIndex}
         onClick={onClick}
@@ -133,6 +136,7 @@ export const LinkBase = ({
       id={id}
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
+      aria-current={ariaCurrent}
       role={role}
       tabIndex={tabIndex}
       onClick={onClick}

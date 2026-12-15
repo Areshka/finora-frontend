@@ -29,10 +29,11 @@ export const MonthSwitcher = ({ month, label }: MonthSwitcherProps) => {
     startTransition(() => router.replace(localizePath(operationsPath(next), locale)))
 
   return (
-    <div className="flex flex-row items-center justify-between gap-2 sm:justify-start sm:gap-4">
+    <div className="flex flex-row items-center justify-between gap-2 rounded-theme-lg border bg-card p-1 shadow-xs sm:justify-start">
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
+        className="h-11 w-11"
         aria-label={intl.formatMessage({
           id: 'operations.previousMonth',
           defaultMessage: 'Previous month',
@@ -41,10 +42,13 @@ export const MonthSwitcher = ({ month, label }: MonthSwitcherProps) => {
       >
         <Icon as={ChevronLeft} className="h-4 w-4 rtl:rotate-180" />
       </Button>
-      <h2 className="min-w-40 text-center text-body3-semibold first-letter:uppercase">{label}</h2>
+      <h2 className="min-w-40 px-2 text-center text-body4-semibold first-letter:uppercase">
+        {label}
+      </h2>
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
+        className="h-11 w-11"
         aria-label={intl.formatMessage({
           id: 'operations.nextMonth',
           defaultMessage: 'Next month',
