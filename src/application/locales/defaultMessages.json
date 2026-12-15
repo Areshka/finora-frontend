@@ -24,6 +24,7 @@
   "account.preferences.themeLight": "Light",
   "account.preferences.themeSystem": "As on the device",
   "account.preferences.title": "Preferences",
+  "account.signedInWithGoogle": "Account created with Google",
   "account.stats.categories": "Categories",
   "account.stats.imports": "Imports",
   "account.stats.operations": "Imported operations",

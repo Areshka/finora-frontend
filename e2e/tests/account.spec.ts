@@ -165,6 +165,7 @@ test.describe('an account made with Google', () => {
     await expect(page).toHaveURL(/\/sign-up\/success$/)
 
     await page.goto(PROFILE)
+    await expect(page.getByText('Акаунт створено через Google', { exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Задати пароль' })).toBeVisible()
     await expect(current(page)).toHaveCount(0)
 

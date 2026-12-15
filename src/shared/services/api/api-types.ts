@@ -473,6 +473,8 @@ export interface components {
                 avatar: string | null;
                 /** @description False for an account made with Google that has not set a password yet */
                 hasPassword: boolean;
+                /** @description True when the account was made by signing up with Google; false for older and password accounts */
+                createdWithGoogle: boolean;
                 createdAt: string;
                 updatedAt: string;
             };

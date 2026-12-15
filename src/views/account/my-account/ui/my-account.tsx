@@ -41,6 +41,14 @@ export const MyAccount = ({ user, stats }: MyAccountProps) => {
           <Text as="p" variant="body4" className="wrap-anywhere text-muted-foreground">
             {name ? `${name} · ${user.email}` : user.email}
           </Text>
+          {user.createdWithGoogle ? (
+            <Text as="p" variant="body5" className="text-muted-foreground">
+              <FormattedMessage
+                id="account.signedInWithGoogle"
+                defaultMessage="Account created with Google"
+              />
+            </Text>
+          ) : null}
         </div>
       </header>
 
