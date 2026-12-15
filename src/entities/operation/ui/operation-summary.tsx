@@ -20,8 +20,14 @@ interface OperationSummaryProps extends Pick<Operation, 'type' | 'description'> 
 }
 
 const KIND = {
-  income: { icon: ArrowDownLeft, chip: 'border-success-border bg-success text-success-foreground' },
-  expense: { icon: ArrowUpRight, chip: 'bg-muted text-foreground' },
+  income: {
+    icon: ArrowDownLeft,
+    chip: 'border-success-border bg-green-100 text-success-foreground',
+  },
+  expense: {
+    icon: ArrowUpRight,
+    chip: 'bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-200',
+  },
   transfer: { icon: ArrowLeftRight, chip: 'border-info-border bg-info text-info-foreground' },
 } as const
 

@@ -30,7 +30,14 @@ const getLocaleFromPath = (path: string): string => {
   return ''
 }
 
-const PROTECTED_PAGES = ['/account', '/sign-up/verify-email', '/import', '/operations']
+const PROTECTED_PAGES = [
+  '/account',
+  '/sign-up/verify-email',
+  '/import',
+  '/imports',
+  '/operations',
+  '/categories',
+]
 
 const AUTHENTICATION_PAGES = [
   '/sign-in',

@@ -1,4 +1,7 @@
+import { getServerSession } from 'next-auth'
 import NextTopLoader from 'nextjs-toploader'
+
+import { authConfig } from '@/auth'
 
 import { ReactQueryProvider } from '@/shared/providers/react-query-provider'
 import { getCurrentLocaleByParam, locales } from '@/shared/services/intl/i18n.config'
@@ -42,6 +45,8 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
   const currentLocale = getCurrentLocaleByParam(locale)
   const intl = await getServerIntl(currentLocale)
   const dir = getDirection(currentLocale)
+  // Read here, so the header knows from the first render whether to show its links
+  const session = await getServerSession(authConfig)
 
   return (
     <html
@@ -56,7 +61,7 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
       <body className="flex flex-col flex-1" suppressHydrationWarning>
         <NextTopLoader showSpinner={false} color="var(--primary)" height={4} />
         <ServerIntlProvider locale={currentLocale} messages={intl.messages}>
-          <NextAuthProvider>
+          <NextAuthProvider session={session}>
             <ReactQueryProvider>
               <RefreshSession />
               <GooglePopupReturn />

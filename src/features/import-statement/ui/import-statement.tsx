@@ -14,7 +14,7 @@ import { Button } from '@/shared/components/ui/button'
 import { UploadFile } from '@/shared/components/ui/upload-file'
 import { cn } from '@/shared/lib/utils'
 
-import { isMissingCategory, useImportStatement } from '../model/use-import-statement'
+import { isMissingCategory, needsAnswer, useImportStatement } from '../model/use-import-statement'
 
 import { ReviewRow } from './review-row'
 
@@ -38,6 +38,8 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
     fileError,
     choices,
     chooseCategory,
+    answers,
+    answerMatch,
     markedRows,
     save,
     isSaving,
@@ -52,9 +54,15 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
   const page = Math.min(chosenPage, totalPages)
   const first = (page - 1) * OPERATIONS_PAGE_SIZE
   const shown = operations.slice(first, first + OPERATIONS_PAGE_SIZE)
-  const added = operations.filter(({ imported }) => !imported).length
+  // A row that is the same as a manual operation is not saved
+  const added = operations.filter(({ imported }, row) => !imported && answers[row] !== true).length
+  // An answered "same" row still has to be sent, so it counts for the save button
+  const toSave = operations.filter(({ imported }) => !imported).length
   const missing = operations.filter((operation, row) =>
-    isMissingCategory(operation, choices[row]),
+    isMissingCategory(operation, choices[row], answers[row]),
+  ).length
+  const unanswered = operations.filter((operation, row) =>
+    needsAnswer(operation, answers[row]),
   ).length
   const marked = new Set(markedRows)
 
@@ -62,11 +70,14 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
   useEffect(() => {
     if (focusRow === undefined || Math.floor(focusRow / OPERATIONS_PAGE_SIZE) + 1 !== page) return
 
-    const trigger = document.getElementById(`category-${focusRow}`)
+    const trigger =
+      (answers[focusRow] === undefined
+        ? document.getElementById(`match-yes-${focusRow}`)
+        : null) ?? document.getElementById(`category-${focusRow}`)
     trigger?.scrollIntoView({ block: 'center' })
     trigger?.focus({ preventScroll: true })
     setFocusRow(undefined)
-  }, [focusRow, page])
+  }, [focusRow, page, answers])
 
   const handleSave = () => {
     const row = save()
@@ -105,17 +116,19 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
           <div
             className={cn(
               'flex flex-row items-start gap-3 rounded-theme-lg border p-4',
-              missing ? 'border-warning-border bg-warning' : 'bg-card shadow-xs',
+              missing || unanswered ? 'border-warning-border bg-warning' : 'bg-card shadow-xs',
             )}
           >
             <span
               aria-hidden
               className={cn(
                 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
-                missing ? 'bg-background text-warning-foreground' : 'bg-accent text-foreground',
+                missing || unanswered
+                  ? 'bg-background text-warning-foreground'
+                  : 'bg-accent text-foreground',
               )}
             >
-              <Icon as={missing ? TriangleAlert : ListChecks} className="h-5 w-5" />
+              <Icon as={missing || unanswered ? TriangleAlert : ListChecks} className="h-5 w-5" />
             </span>
             <div className="flex min-w-0 flex-col gap-1">
               <p className="text-body4-medium">
@@ -125,6 +138,15 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
                   values={{ total: operations.length, added, missing }}
                 />
               </p>
+              {unanswered ? (
+                <p className="text-body5-normal text-muted-foreground" data-testid="unanswered">
+                  <FormattedMessage
+                    id="import.unanswered"
+                    defaultMessage="Questions to answer: {count}"
+                    values={{ count: unanswered }}
+                  />
+                </p>
+              ) : null}
               {preview.skippedForeignCurrency ? (
                 <p className="text-body5-normal text-muted-foreground">
                   <FormattedMessage
@@ -145,8 +167,10 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
                 operation={operation}
                 categories={categories}
                 categoryId={choices[first + index]}
+                answer={answers[first + index]}
                 isMarked={marked.has(first + index)}
                 onChooseCategory={chooseCategory}
+                onAnswer={answerMatch}
               />
             ))}
           </ul>
@@ -176,11 +200,11 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
             ) : null}
             <div className="flex flex-row items-center justify-between gap-3">
               <p className="min-w-0 text-body5-normal text-muted-foreground">
-                {added ? (
+                {toSave ? (
                   <FormattedMessage
                     id="import.toSave"
                     defaultMessage="To save: {added}"
-                    values={{ added }}
+                    values={{ added: toSave }}
                   />
                 ) : (
                   <FormattedMessage
@@ -192,7 +216,7 @@ export const ImportStatement = ({ categories, onSaved }: ImportStatementProps) =
               <Button
                 className="shrink-0"
                 loading={isSaving}
-                disabled={!added}
+                disabled={!toSave}
                 onClick={handleSave}
               >
                 <FormattedMessage id="import.save" defaultMessage="Save operations" />
