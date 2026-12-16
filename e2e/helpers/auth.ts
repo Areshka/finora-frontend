@@ -1,7 +1,7 @@
 /** Accounts for the browser tests, made through the screens. Emails are read from Mailpit. */
 import { existsSync } from 'fs'
 
-import { expect, type BrowserContext, type Page } from '@playwright/test'
+import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test'
 import { decode, encode, type JWT } from 'next-auth/jwt'
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025'
@@ -96,9 +96,26 @@ export const confirm = async (page: Page, email: string) => {
   await expect(page).toHaveURL(/\/sign-up\/success$/)
 }
 
+/** Where the header keeps its links and actions: the bar, or the menu of a narrow screen. */
+export const headerActions = async (page: Page): Promise<Locator> => {
+  // The `md` breakpoint of the header
+  if ((page.viewportSize()?.width ?? 0) >= 768) return page.getByRole('banner')
+
+  const menu = page.getByRole('dialog')
+  // A click before the page is interactive does nothing, so try until the menu is there
+  await expect(async () => {
+    if (!(await menu.isVisible())) {
+      await page.getByRole('button', { name: /^(Відкрити меню|Open menu)$/ }).click()
+    }
+    await expect(menu).toBeVisible({ timeout: 1000 })
+  }).toPass()
+
+  return menu
+}
+
 export const signOut = async (page: Page) => {
   await page.goto('/account/my-account')
-  await page.getByRole('button', { name: 'Вийти' }).click()
+  await (await headerActions(page)).getByRole('button', { name: 'Вийти' }).click()
   await expect(page).toHaveURL(/\/sign-in/)
 }
 

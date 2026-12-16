@@ -1,6 +1,6 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
+import { getSession, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -8,6 +8,13 @@ export const RefreshSession = () => {
   const { data, status } = useSession()
   const router = useRouter()
   const isAuthenticated = status === 'authenticated'
+  const isLive = isAuthenticated && !data?.error
+
+  // The server renews a token that is due but cannot write the cookie, and a provider given
+  // its session does not ask for one on load: ask once, so the renewal is saved
+  useEffect(() => {
+    if (isLive) void getSession({ broadcast: false })
+  }, [isLive])
 
   useEffect(() => {
     if (isAuthenticated && data) {
