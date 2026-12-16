@@ -37,17 +37,19 @@ const OperationsPage = async ({ params, searchParams }: OperationsPageProps) => 
     searchParams,
   ])
   const accessToken = session?.accessToken ?? ''
-  const { month, page } = parseOperationsSearchParams(resolvedSearchParams)
+  const { month, page, filters } = parseOperationsSearchParams(resolvedSearchParams)
 
   const [operations, categories] = await Promise.all([
-    getOperations(accessToken, month, page),
+    getOperations(accessToken, month, page, filters),
     getCategories(accessToken),
   ])
 
   // A page past the last one (from an old link or a typed address) goes to the last page
   const totalPages = Math.max(1, Math.ceil(operations.total / operations.pageSize))
   if (operations.total && page > totalPages) {
-    redirect(localizePath(operationsPath(month, totalPages), getCurrentLocaleByParam(locale)))
+    redirect(
+      localizePath(operationsPath(month, totalPages, filters), getCurrentLocaleByParam(locale)),
+    )
   }
 
   return (
@@ -55,8 +57,9 @@ const OperationsPage = async ({ params, searchParams }: OperationsPageProps) => 
       locale={getCurrentLocaleByParam(locale)}
       month={month}
       page={page}
+      filters={filters}
       operations={operations}
-      categories={categories.map(({ id, name, icon }) => ({ id, name, icon }))}
+      categories={categories.map(({ id, name, icon, color }) => ({ id, name, icon, color }))}
     />
   )
 }

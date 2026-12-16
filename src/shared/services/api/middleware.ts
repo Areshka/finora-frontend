@@ -47,7 +47,8 @@ export const middleware: Middleware = {
     } catch {
       // Throw a generic error if JSON parsing fails
       throw new Error(
-        `Request for ${response.url} failed with: HTTP error, status = ${response.status}`,
+        // Without the query: it may hold the search and the amounts, and this is logged
+        `Request for ${response.url.split('?')[0]} failed with: HTTP error, status = ${response.status}`,
       )
     }
 

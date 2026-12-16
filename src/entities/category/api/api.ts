@@ -18,15 +18,28 @@ export const createCategory = async (
   accessToken: string,
   name: string,
   icon?: NonNullable<Category['icon']>,
+  color?: number,
 ) => {
   const response = await client.POST('/api/v1/categories', {
     headers: setAuthorization(accessToken),
-    body: icon ? { name, icon } : { name },
+    body: { name, ...(icon && { icon }), ...(color && { color }) },
   })
 
   if (!response.data) throw new Error('Empty response')
 
   return response.data
+}
+
+export const updateCategory = async (
+  accessToken: string,
+  id: string,
+  body: { name: string; icon: Category['icon']; color: number },
+) => {
+  await client.PATCH('/api/v1/categories/{id}', {
+    params: { path: { id } },
+    headers: setAuthorization(accessToken),
+    body,
+  })
 }
 
 /** A category that holds operations needs `moveTo`; without it the API answers 409 with the count. */

@@ -1,5 +1,7 @@
 import { type ApiEndpointType, client, setAuthorization } from '@/shared/services/api/api'
 
+import { NO_FILTERS, type OperationFilters } from '../lib/operations-query'
+
 export type OperationsApi = ApiEndpointType<'/api/v1/operations', 'get'>
 export type OperationMonth = NonNullable<OperationsApi['Data']>
 export type Operation = OperationMonth['data'][number]
@@ -8,10 +10,25 @@ export type Operation = OperationMonth['data'][number]
 export const OPERATIONS_PAGE_SIZE = 25
 
 /** `month` is `YYYY-MM`, `page` counts from 1. */
-export const getOperations = async (accessToken: string, month: string, page: number) => {
+export const getOperations = async (
+  accessToken: string,
+  month: string,
+  page: number,
+  { category, from, to, search }: OperationFilters = NO_FILTERS,
+) => {
   const response = await client.GET('/api/v1/operations', {
     headers: setAuthorization(accessToken),
-    params: { query: { month, page } },
+    params: {
+      query: {
+        month,
+        page,
+        // The serializer writes every key it is given, so an empty condition is not given
+        ...(category && { categoryId: category }),
+        ...(from && { amountFrom: from }),
+        ...(to && { amountTo: to }),
+        ...(search && { search }),
+      },
+    },
   })
 
   // The middleware throws on a failed request, so a missing body is a broken one

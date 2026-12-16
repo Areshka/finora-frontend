@@ -10,6 +10,7 @@ import { z } from 'zod'
 
 import {
   createOperation,
+  kyivToday,
   type Operation,
   type OperationInput,
   updateOperation,
@@ -27,21 +28,16 @@ export interface OperationFormValues {
   /** Empty when the operation has no category. */
   categoryId: string
   description: string
+  /** For an income: money given back. */
+  isRefund: boolean
+  /** The month an income is moved to, `YYYY-MM`; empty is the month of its date. */
+  incomeMonth: string
 }
 
 export const MIN_DATE = '2000-01-01'
 export const MAX_DATE = '2100-12-31'
+export const DESCRIPTION_LENGTH = 500
 const AMOUNT = /^\d{1,12}([.,]\d{1,2})?$/
-
-const today = () => {
-  const now = new Date()
-
-  return [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-  ].join('-')
-}
 
 /** The form of a new operation, or of an existing one: the amount without its sign. */
 export const toFormValues = (operation?: Operation): OperationFormValues =>
@@ -52,28 +48,48 @@ export const toFormValues = (operation?: Operation): OperationFormValues =>
         amount: operation.amount.replace(/^-/, ''),
         categoryId: operation.categoryId ?? '',
         description: operation.description,
+        isRefund: operation.isRefund,
+        incomeMonth: operation.incomeMonth ?? '',
       }
-    : { type: 'expense', date: today(), amount: '', categoryId: '', description: '' }
+    : {
+        type: 'expense',
+        date: kyivToday(),
+        amount: '',
+        categoryId: '',
+        description: '',
+        isRefund: false,
+        incomeMonth: '',
+      }
 
-/** The body the API wants: a dot in the amount, and a category for an expense only. */
-export const toRequestBody = ({
-  type,
-  date,
-  amount,
-  categoryId,
-  description,
-}: OperationFormValues) => ({
-  type,
-  date,
-  amount: amount.replace(',', '.'),
-  categoryId: type === 'expense' ? categoryId : null,
-  description: description.trim(),
-})
+/** The month the operation is counted in: the one it was moved to, or that of its date. */
+export const countedMonth = ({ type, date, isRefund, incomeMonth }: OperationFormValues) =>
+  (type === 'income' && !isRefund && incomeMonth) || date.slice(0, 7)
+
+/**
+ * The body the API wants: a dot in the amount, a category for an expense or a refund, a month
+ * for an income moved away from its own. A description left as it was is sent as it was: a
+ * statement may have written a longer one than a person can type.
+ */
+export const toRequestBody = (values: OperationFormValues, saved?: string) => {
+  const { type, date, amount, categoryId, description, isRefund } = values
+  const isMoneyBack = type === 'income' && isRefund
+  const month = countedMonth(values)
+
+  return {
+    type,
+    date,
+    amount: amount.replace(',', '.'),
+    categoryId: type === 'expense' || isMoneyBack ? categoryId || null : null,
+    description: description === saved ? description : description.trim(),
+    isRefund: isMoneyBack,
+    incomeMonth: month === date.slice(0, 7) ? null : month,
+  }
+}
 
 interface UseOperationForm {
   /** An existing operation to change; none adds a new one. */
   operation?: Operation
-  /** Called once saved, with the month of the saved date. */
+  /** Called once saved, with the month the operation is counted in. */
   onSaved: (month: string) => void
 }
 
@@ -111,20 +127,22 @@ export const useOperationForm = ({ operation, onSaved }: UseOperationForm) => {
             }),
           }),
         categoryId: z.string(),
-        description: z.string().max(
-          500,
+        description: z.string().refine(
+          (value) => value.length <= DESCRIPTION_LENGTH || value === operation?.description,
           intl.formatMessage({
             id: 'operationForm.descriptionLong',
             defaultMessage: 'Use 500 characters or fewer',
           }),
         ),
+        isRefund: z.boolean(),
+        incomeMonth: z.string(),
       })
       .superRefine(({ type, categoryId }, ctx) => {
         if (type === 'expense' && !categoryId) {
           ctx.addIssue({ code: 'custom', path: ['categoryId'], message: required })
         }
       })
-  }, [intl])
+  }, [intl, operation])
 
   const form = useForm<OperationFormValues>({
     defaultValues: toFormValues(operation),
@@ -134,7 +152,7 @@ export const useOperationForm = ({ operation, onSaved }: UseOperationForm) => {
 
   const save = useMutation({
     mutationFn: (values: OperationFormValues) => {
-      const body = toRequestBody(values)
+      const body = toRequestBody(values, operation?.description)
 
       // A change replaces every value, so the transfer keeps its type and no category
       return operation
@@ -158,7 +176,7 @@ export const useOperationForm = ({ operation, onSaved }: UseOperationForm) => {
               defaultMessage: 'The operation is added',
             }),
       })
-      onSaved(values.date.slice(0, 7))
+      onSaved(countedMonth(values))
     } catch (error) {
       handleFormError(error)
     }

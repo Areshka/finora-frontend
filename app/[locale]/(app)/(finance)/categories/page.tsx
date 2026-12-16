@@ -14,7 +14,7 @@ export const generateMetadata = createPageMetadata({
   title: defineMessage({ id: 'meta.categories.title', defaultMessage: 'Categories' }),
   description: defineMessage({
     id: 'meta.categories.description',
-    defaultMessage: 'Add and delete categories of operations.',
+    defaultMessage: 'Categories of operations.',
   }),
 })
 

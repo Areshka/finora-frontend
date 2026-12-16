@@ -289,7 +289,7 @@ export interface paths {
         delete: operations["CategoryController_remove"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["CategoryController_update"];
         trace?: never;
     };
     "/api/v1/imports/preview": {
@@ -367,6 +367,22 @@ export interface paths {
         put: operations["OperationController_update"];
         post?: never;
         delete: operations["OperationController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -505,6 +521,8 @@ export interface components {
                 name: string;
                 /** @description A key of the icon set; null means the icon follows the name */
                 icon: ("shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart") | null;
+                /** @description A number in the palette of the web app */
+                color: number;
             }[];
         };
         CreateCategoryRequest: {
@@ -515,6 +533,8 @@ export interface components {
              * @enum {string}
              */
             icon?: "shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart";
+            /** @description A number in the palette; left out, the least used one */
+            color?: number;
         };
         CategoryResponse: {
             id: string;
@@ -522,6 +542,16 @@ export interface components {
             name: string;
             /** @description A key of the icon set; null means the icon follows the name */
             icon: ("shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart") | null;
+            /** @description A number in the palette of the web app */
+            color: number;
+        };
+        UpdateCategoryRequest: {
+            /** @description Unique in the account, any case */
+            name: string;
+            /** @description null: the icon follows the name */
+            icon: ("shopping-cart" | "zap" | "wifi" | "car" | "baby" | "building" | "repeat" | "credit-card" | "heart-pulse" | "shirt" | "clapperboard" | "scissors" | "home" | "gift" | "piggy-bank" | "triangle-alert" | "paw-print" | "graduation-cap" | "tag" | "utensils" | "coffee" | "bus" | "plane" | "fuel" | "smartphone" | "briefcase" | "wallet" | "dumbbell" | "book-open" | "gamepad" | "music" | "pill" | "stethoscope" | "shopping-bag" | "wrench" | "sparkles" | "landmark" | "banknote" | "receipt" | "tv" | "bike" | "tree-palm" | "dog" | "wine" | "lightbulb" | "droplets" | "flame" | "ticket" | "users" | "heart") | null;
+            /** @description A number in the palette of the web app */
+            color: number;
         };
         ImportPreviewResponse: {
             operations: {
@@ -593,12 +623,16 @@ export interface components {
                 /** @enum {string} */
                 type: "expense" | "income" | "transfer";
                 categoryId: string | null;
+                /** @description Money given back: taken off expenses, not an income */
+                isRefund: boolean;
+                /** @description `YYYY-MM` an income is counted in; null is the month of its date */
+                incomeMonth: string | null;
             }[];
             page: number;
             pageSize: number;
-            /** @description Operations in the whole month */
+            /** @description Operations of the month that fit the filters */
             total: number;
-            /** @description Over the whole month, without a sign; transfers are in neither */
+            /** @description Over the whole month, whatever the filters; refunds are taken off expenses, which can be below zero; transfers are in neither */
             totals: {
                 income: string;
                 expenses: string;
@@ -609,15 +643,21 @@ export interface components {
             date: string;
             /** @description Above zero, up to two decimals, in hryvnias; the sign comes from the type */
             amount: string;
-            /** @description Required for an expense; an income and a transfer have none */
+            /** @description Required for an expense, optional for a refund; anything else has none */
             categoryId?: string | null;
             /** @description Up to 500 characters */
             description?: string;
+            /** @description An income that is money given back */
+            isRefund?: boolean;
+            /** @description `YYYY-MM` from 2000 to 2100, for an income that is not a refund */
+            incomeMonth?: string | null;
             /** @enum {string} */
             type: "expense" | "income";
         };
         OperationResponse: {
             categoryId: string | null;
+            /** @description `YYYY-MM` an income is counted in; null is the month of its date */
+            incomeMonth: string | null;
             /** @description Wall-clock time of the statement, without a time zone */
             occurredAt: string;
             cardLast4: string | null;
@@ -628,21 +668,50 @@ export interface components {
             id: string;
             /** @enum {string} */
             type: "expense" | "income" | "transfer";
+            /** @description Money given back: taken off expenses, not an income */
+            isRefund: boolean;
         };
         UpdateOperationRequest: {
             /** @description Calendar date, `YYYY-MM-DD`, from 2000 to 2100 */
             date: string;
             /** @description Above zero, up to two decimals, in hryvnias; the sign comes from the type */
             amount: string;
-            /** @description Required for an expense; an income and a transfer have none */
+            /** @description Required for an expense, optional for a refund; anything else has none */
             categoryId?: string | null;
-            /** @description Up to 500 characters */
+            /** @description Up to 500 characters; only one left unchanged from a statement may be longer, up to 5000 */
             description?: string;
+            /** @description An income that is money given back; left out, the saved mark stays */
+            isRefund?: boolean;
+            /** @description `YYYY-MM` for an income that is not a refund; left out, the saved month stays */
+            incomeMonth?: string | null;
             /**
              * @description A transfer stays `transfer`; any other can be `expense` or `income`
              * @enum {string}
              */
             type: "expense" | "income" | "transfer";
+        };
+        DashboardResponse: {
+            /** @description Null unless the month is the current one in Kyiv */
+            dailyLimit: string | null;
+            /** @description Operations of the month, transfers too */
+            operationCount: number;
+            income: string;
+            /** @description Less refunds; can be below zero */
+            expenses: string;
+            /** @description Income less expenses */
+            balance: string;
+            /** @description Null without an income */
+            incomeUsedPercent: number | null;
+            previous: {
+                expenses: string;
+                /** @description This month's expenses less the previous month's */
+                difference: string;
+            };
+            /** @description Expenses less refunds, largest first; a null id holds refunds with no category */
+            categories: {
+                categoryId: string | null;
+                amount: string;
+            }[];
         };
     };
     responses: never;
@@ -1515,6 +1584,72 @@ export interface operations {
             };
         };
     };
+    CategoryController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The name is taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     ImportController_preview: {
         parameters: {
             query?: never;
@@ -1734,6 +1869,14 @@ export interface operations {
                 month: string;
                 /** @description Page, from 1 */
                 page?: number;
+                /** @description Only this category */
+                categoryId?: string;
+                /** @description Least amount without its sign, included */
+                amountFrom?: string;
+                /** @description Greatest amount without its sign, included */
+                amountTo?: string;
+                /** @description A part of the description, in any case */
+                search?: string;
             };
             header?: never;
             path?: never;
@@ -1913,6 +2056,52 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_read: {
+        parameters: {
+            query: {
+                /** @description Calendar month, `YYYY-MM` */
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
