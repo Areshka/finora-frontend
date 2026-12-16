@@ -266,7 +266,7 @@ test('switches the theme and the language, and counts what the account holds', a
   await page.reload()
   await expect(page.locator('html')).toHaveClass(/dark/)
 
-  await page.getByRole('combobox').filter({ hasText: 'Українська' }).click()
+  await page.getByRole('main').getByRole('combobox').filter({ hasText: 'Українська' }).click()
   await page.getByRole('option', { name: 'Англійська' }).click()
   await expect(page).toHaveURL(/\/en\/account\/my-account$/)
   await expect(page.getByRole('heading', { name: 'My Account' })).toBeVisible()

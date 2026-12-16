@@ -81,11 +81,11 @@ export default withAuth(
     const { accessTokenData, error } = token ?? {}
     const isAuthenticated = !!accessTokenData && !error
 
-    // A signed-in person has no use for the page that describes the app
+    // Open to everyone, but an unconfirmed person only gets the confirmation
     if (normalizePath === '/') {
-      if (!isAuthenticated) return i18nRouterResponse
+      if (!isAuthenticated || accessTokenData.confirmed) return i18nRouterResponse
 
-      return redirect(req.url, accessTokenData.confirmed ? '/dashboard' : '/sign-up/verify-email')
+      return redirect(req.url, '/sign-up/verify-email')
     }
 
     // An expired access token is not a reason to leave: the page renews it
@@ -104,11 +104,11 @@ export default withAuth(
       }
 
       if (isAuthenticationPage(normalizePath) && !normalizePath.startsWith('/sign-up')) {
-        return redirect(req.url, '/')
+        return redirect(req.url, '/dashboard')
       }
 
       if (normalizePath === '/sign-up') {
-        return redirect(req.url, '/')
+        return redirect(req.url, '/dashboard')
       }
     }
 

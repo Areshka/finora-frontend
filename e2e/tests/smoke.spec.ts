@@ -7,6 +7,6 @@ import { test, expect } from '@playwright/test'
 test.describe('Smoke', () => {
   test('should display home screen', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText('Головна')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Бачте, куди йдуть гроші')
   })
 })

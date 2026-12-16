@@ -88,8 +88,7 @@ test('counts refunds and a moved income on the dashboard (REQ-02, 21, 22, 25–3
   page,
 }) => {
   await signedIn(page, 'dashboard')
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/dashboard$/)
+  await page.goto('/dashboard')
 
   await importRows(page, [SHOP, PHARMACY, BACK, SALARY])
   await page.goto('/dashboard?month=2026-11')
@@ -287,8 +286,7 @@ test.describe('on a narrow phone', () => {
 
   test('speaks English and fits the screen (INV-2, INV-3)', async ({ page }) => {
     await signedIn(page, 'dashboard-phone')
-    await page.goto('/en')
-    await expect(page).toHaveURL(/\/en\/dashboard$/)
+    await page.goto('/en/dashboard')
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
     await expect(page.getByText('There are no operations in this month')).toBeVisible()
     await expect(card(page, 'daily')).toBeVisible()
