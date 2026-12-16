@@ -98,7 +98,7 @@ export const confirm = async (page: Page, email: string) => {
 
 export const signOut = async (page: Page) => {
   await page.goto('/account/my-account')
-  await page.getByRole('navigation').getByRole('button', { name: 'Вийти' }).click()
+  await page.getByRole('button', { name: 'Вийти' }).click()
   await expect(page).toHaveURL(/\/sign-in/)
 }
 

@@ -7,10 +7,7 @@ const messages = defineMessages({
   emailInvalid: { id: 'validation.emailInvalid', defaultMessage: 'Invalid email address' },
   phone: { id: 'validation.phone', defaultMessage: 'Please enter a valid phone number' },
   phoneInvalid: { id: 'validation.phoneInvalid', defaultMessage: 'Invalid phone number' },
-  phoneRequired: { id: 'validation.phoneRequired', defaultMessage: 'Phone number is required' },
-  firstName: { id: 'validation.firstName', defaultMessage: 'First name is required' },
-  lastName: { id: 'validation.lastName', defaultMessage: 'Last name is required' },
-  maxName: { id: 'validation.maxName', defaultMessage: 'Should be 200 characters or less' },
+  maxName: { id: 'validation.maxName', defaultMessage: 'Should be 100 characters or less' },
   maxPassword: {
     id: 'validation.maxPassword',
     defaultMessage: 'String must contain at most 50 character(s)',
@@ -70,6 +67,26 @@ const messages = defineMessages({
   fileTooLarge: { id: 'api.fileTooLarge', defaultMessage: 'File too large' },
   confirmEmail: { id: 'api.confirmEmail', defaultMessage: 'Confirm your email first' },
   serverError: { id: 'api.serverError', defaultMessage: 'Internal server error' },
+  currentPasswordWrong: {
+    id: 'api.currentPasswordWrong',
+    defaultMessage: 'The current password is wrong',
+  },
+  currentPasswordRequired: {
+    id: 'api.currentPasswordRequired',
+    defaultMessage: 'Enter your current password',
+  },
+  newPasswordSame: {
+    id: 'api.newPasswordSame',
+    defaultMessage: 'The new password must differ from the current one',
+  },
+  passwordChanged: {
+    id: 'api.passwordChanged',
+    defaultMessage: 'The password changed meanwhile. Try again',
+  },
+  accountChanged: {
+    id: 'api.accountChanged',
+    defaultMessage: 'The account changed meanwhile. Try again',
+  },
   tooManyRequests: {
     id: 'api.tooManyRequests',
     defaultMessage: 'You sent too many requests. Please wait a while then try again',
