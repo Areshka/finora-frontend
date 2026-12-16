@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useWatch } from 'react-hook-form'
 import { useIntl } from 'react-intl'
 
 import { FormattedMessage } from '@/shared/components/intl'
@@ -19,19 +20,34 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group'
 import { Icon } from '@/shared/components/primitives/icon'
+import { cn } from '@/shared/lib/utils'
 
-import { CATEGORY_ICON_KEYS, CATEGORY_ICONS } from '@/entities/category'
+import {
+  type Category,
+  CATEGORY_COLOR_NUMBERS,
+  CATEGORY_ICON_KEYS,
+  CATEGORY_ICONS,
+  getCategoryColor,
+  getCategoryIcon,
+} from '@/entities/category'
 
 import { iconLabels } from '../lib/icon-labels'
-import { useAddCategory } from '../model/add-category'
+import { useSaveCategory } from '../model/save-category'
 
 /** One row on a computer; the rest is behind "Show more". */
 const FIRST_ICONS = 14
 
-export const AddCategoryForm = () => {
+interface CategoryFormProps {
+  /** The category being changed; without it a new one is added. */
+  category?: Category
+}
+
+export const CategoryForm = ({ category }: CategoryFormProps) => {
   const intl = useIntl()
-  const { form, handleSubmit, isPending } = useAddCategory()
+  const { form, handleSubmit, isPending } = useSaveCategory(category)
   const [isExpanded, setIsExpanded] = useState(false)
+  const [name, icon, color] = useWatch({ control: form.control, name: ['name', 'icon', 'color'] })
+  const preview = getCategoryColor(color ? { color: Number(color) } : undefined)
 
   // The chosen icon stays in view even when it is among the hidden ones
   const shown = (chosen: string) => {
@@ -45,15 +61,28 @@ export const AddCategoryForm = () => {
 
   return (
     <Form {...form}>
-      <FormContainer onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <FormContainer onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <div className="flex flex-row items-start gap-3">
+          <span
+            aria-hidden
+            className={cn(
+              'mt-5.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full',
+              preview.soft,
+              preview.text,
+            )}
+          >
+            <Icon
+              as={getCategoryIcon({ name, icon: (icon || null) as Category['icon'] })}
+              className="h-5 w-5"
+            />
+          </span>
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem className="min-w-0 flex-1">
                 <FormLabel>
-                  <FormattedMessage id="categories.newName" defaultMessage="New category" />
+                  <FormattedMessage id="categories.name" defaultMessage="Name" />
                 </FormLabel>
                 <FormControl aria-labelledby={undefined}>
                   <Input
@@ -69,11 +98,6 @@ export const AddCategoryForm = () => {
               </FormItem>
             )}
           />
-          <FormSubmitTrigger>
-            <Button className="h-12 sm:mt-5.5" loading={isPending} disabled={isPending}>
-              <FormattedMessage id="categories.add" defaultMessage="Add" />
-            </Button>
-          </FormSubmitTrigger>
         </div>
 
         <FormField
@@ -122,6 +146,58 @@ export const AddCategoryForm = () => {
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="color"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>
+                {category ? (
+                  <FormattedMessage id="categories.colorSaved" defaultMessage="Colour" />
+                ) : (
+                  <FormattedMessage
+                    id="categories.color"
+                    defaultMessage="Colour (if not chosen, it is given for you)"
+                  />
+                )}
+              </FormLabel>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={field.value}
+                onValueChange={field.onChange}
+                className="flex-wrap justify-start"
+              >
+                {CATEGORY_COLOR_NUMBERS.map((color) => (
+                  <ToggleGroupItem
+                    key={color}
+                    value={String(color)}
+                    aria-label={intl.formatMessage(
+                      { id: 'categories.colorOption', defaultMessage: 'Colour {number}' },
+                      { number: color },
+                    )}
+                    className="h-10 w-10 p-0 data-[state=on]:border-2 data-[state=on]:border-foreground"
+                  >
+                    <span
+                      className={cn('h-5 w-5 rounded-full', getCategoryColor({ color }).solid)}
+                    />
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </FormItem>
+          )}
+        />
+
+        <FormSubmitTrigger>
+          <Button className="h-12" loading={isPending} disabled={isPending}>
+            {category ? (
+              <FormattedMessage id="common.save" defaultMessage="Save" />
+            ) : (
+              <FormattedMessage id="categories.add" defaultMessage="Add" />
+            )}
+          </Button>
+        </FormSubmitTrigger>
       </FormContainer>
     </Form>
   )

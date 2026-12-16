@@ -121,22 +121,17 @@ interface DeleteCategoryButtonProps {
 }
 
 export const DeleteCategoryButton = ({ category, categories }: DeleteCategoryButtonProps) => {
-  const intl = useIntl()
   const [isOpen, setIsOpen] = useState(false)
 
   return (
     <>
       <Button
         variant="ghost"
-        size="icon"
-        className="h-11 w-11 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950 dark:hover:text-red-200"
-        aria-label={intl.formatMessage(
-          { id: 'categories.deleteLabel', defaultMessage: 'Delete the category {name}' },
-          { name: category.name },
-        )}
+        className="h-12 text-red-600 hover:bg-red-50 dark:text-red-200 dark:hover:bg-red-950"
+        startIcon={<Icon as={Trash2} className="h-4 w-4" />}
         onClick={() => setIsOpen(true)}
       >
-        <Icon as={Trash2} className="h-4 w-4" />
+        <FormattedMessage id="categories.deleteButton" defaultMessage="Delete category" />
       </Button>
       {isOpen ? (
         <DeleteCategoryDialog

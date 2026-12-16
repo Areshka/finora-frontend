@@ -7,16 +7,12 @@ export const CategoriesLoading = () => (
     aria-busy="true"
     data-testid="categories-loading"
   >
-    <Skeleton className="h-9 w-40" />
-    <Skeleton className="h-28" />
-    <ul className="flex flex-col divide-y overflow-hidden rounded-theme-lg border bg-card">
-      {Array.from({ length: 6 }, (_, index) => (
-        <li key={index} className="flex flex-row items-center justify-between gap-3 py-2 ps-4 pe-2">
-          <div className="flex flex-1 flex-row items-center gap-3">
-            <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-            <Skeleton className="h-5 w-1/3" />
-          </div>
-          <Skeleton className="h-10 w-10" />
+    <Skeleton className="h-11 w-40" />
+    <ul className="grid grid-cols-4 gap-3 rounded-theme-lg border bg-card p-3 sm:grid-cols-5 md:grid-cols-6">
+      {Array.from({ length: 12 }, (_, index) => (
+        <li key={index} className="flex flex-col items-center gap-2 py-2">
+          <Skeleton className="h-16 w-16 rounded-full" />
+          <Skeleton className="h-4 w-full" />
         </li>
       ))}
     </ul>

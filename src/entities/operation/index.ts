@@ -1,9 +1,15 @@
 export * from './api/api'
 export {
+  hasFilters,
+  kyivToday,
+  NO_FILTERS,
+  type OperationFilters,
   operationsPath,
+  parseMonth,
   parseOperationsSearchParams,
+  SEARCH_LENGTH,
   shiftMonth,
-  toMonth,
+  toAmountBound,
 } from './lib/operations-query'
 export { formatAmount, formatOperationDate, formatOperationMeta } from './lib/format-operation'
 export { useFormatAmount } from './lib/use-format-amount'

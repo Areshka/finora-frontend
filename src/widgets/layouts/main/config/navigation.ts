@@ -1,4 +1,4 @@
-import { FileUp, History, ListChecks, type LucideIcon, Tags } from 'lucide-react'
+import { FileUp, History, LayoutDashboard, ListChecks, type LucideIcon, Tags } from 'lucide-react'
 import { Route } from 'next'
 import { defineMessages, MessageDescriptor } from 'react-intl'
 
@@ -11,6 +11,7 @@ interface MainLink {
 }
 
 const messages = defineMessages({
+  dashboard: { id: 'nav.dashboard', defaultMessage: 'Dashboard' },
   operations: { id: 'nav.operations', defaultMessage: 'Operations' },
   import: { id: 'nav.import', defaultMessage: 'Import' },
   categories: { id: 'nav.categories', defaultMessage: 'Categories' },
@@ -19,6 +20,7 @@ const messages = defineMessages({
 
 /** Shown to a signed-in person only: every page here needs an account. */
 export const mainLinks: MainLink[] = [
+  { href: '/dashboard', label: messages.dashboard, icon: LayoutDashboard },
   { href: '/operations', label: messages.operations, icon: ListChecks },
   { href: '/import', label: messages.import, icon: FileUp },
   { href: '/categories', label: messages.categories, icon: Tags },

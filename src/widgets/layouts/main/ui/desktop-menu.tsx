@@ -29,14 +29,15 @@ export const DesktopMenu = () => {
             asChild
             color="foreground"
             className={accountItem(
-              'h-10 rounded-full border border-border ps-1 pe-4 hover:border-input hover:bg-outline-hover',
+              'h-10 rounded-full border border-border ps-1 pe-1 hover:border-input hover:bg-outline-hover lg:pe-4',
             )}
             activeClassName="border-transparent bg-accent hover:bg-accent"
           >
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Icon as={User} className="h-4 w-4" aria-hidden="true" />
             </span>
-            <Text as="span" variant="body4" weight="medium">
+            {/* Between md and lg the five links leave room for the icons only */}
+            <Text as="span" variant="body4" weight="medium" className="sr-only lg:not-sr-only">
               <FormattedMessage id="account.title" defaultMessage="My Account" />
             </Text>
           </NavLink>

@@ -20,7 +20,8 @@ import { fakeGoogleIssuer } from '../helpers/google-setup'
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025'
 const BUTTON = /^(Продовжити з Google|Continue with Google)$/
-const HOME = /localhost:\d+\/$/
+// A signed-in person is taken from the home page to the dashboard
+const HOME = /localhost:\d+\/dashboard$/
 
 test.skip(!fakeGoogleIssuer(), 'GOOGLE_ISSUER in .env does not point at a fake Google')
 

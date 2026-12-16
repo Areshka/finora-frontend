@@ -1,17 +1,22 @@
 import { ArrowDownLeft, ArrowUpRight, Receipt, Scale } from 'lucide-react'
 
 import { FormattedMessage } from '@/shared/components/intl'
-import { type Category, getCategoryIcon, getCategoryTone } from '@/entities/category'
+import { type Category, getCategoryIcon, getCategoryColor } from '@/entities/category'
 import {
   formatAmount,
   formatOperationDate,
   formatOperationMeta,
+  hasFilters,
+  type OperationFilters,
   type OperationMonth,
   OperationSummary,
 } from '@/entities/operation'
 
+import { ClearFilters, OperationFilters as Filters } from '@/features/filter-operations'
 import { AddOperation, ManageOperationProvider, OperationMenu } from '@/features/manage-operation'
+import { MonthSwitcher } from '@/features/switch-month'
 
+import { PendingContent, PendingRegion } from '@/shared/components/common/pending-region'
 import { Icon } from '@/shared/components/primitives/icon'
 import { Badge } from '@/shared/components/ui/badge'
 import { Card } from '@/shared/components/ui/card'
@@ -21,17 +26,16 @@ import { cn } from '@/shared/lib/utils'
 import { getServerIntl } from '@/shared/services/intl/intl.server'
 import type { Locale } from '@/shared/services/intl/i18n.config'
 
-import { MonthSwitcher } from './month-switcher'
-import { OperationsList, OperationsPending } from './operations-pending'
 import { OperationsPagination } from './operations-pagination'
 
 interface OperationsProps {
   locale: Locale
   month: string
   page: number
+  filters: OperationFilters
   /** One page of the month, with the totals of the whole month. */
   operations: OperationMonth
-  categories: Pick<Category, 'id' | 'name' | 'icon'>[]
+  categories: Pick<Category, 'id' | 'name' | 'icon' | 'color'>[]
 }
 
 /** The operations of one calendar month, with its income and expenses. */
@@ -39,16 +43,20 @@ export const Operations = async ({
   locale,
   month,
   page,
+  filters,
   operations,
   categories,
 }: OperationsProps) => {
   const intl = await getServerIntl(locale)
 
   const found = new Map(categories.map((category) => [category.id, category]))
-  // The difference in kopiykas, so no fraction is lost; the API may send expenses with or without a minus
+  // The difference in kopiykas, so no fraction is lost; expenses are below zero after large refunds
   const balance =
     Math.round(Number(operations.totals.income) * 100) -
-    Math.abs(Math.round(Number(operations.totals.expenses) * 100))
+    Math.round(Number(operations.totals.expenses) * 100)
+  const isFiltered = hasFilters(filters)
+  const monthName = (value: string) =>
+    intl.formatDate(`${value}-01T00:00:00Z`, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const balanceAmount = intl
     .formatNumber(balance / 100, {
       style: 'currency',
@@ -63,7 +71,7 @@ export const Operations = async ({
   return (
     <section className="container-md flex flex-col gap-6 py-6 md:py-10">
       <ManageOperationProvider categories={categories} month={month}>
-        <OperationsPending>
+        <PendingRegion>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <Text as="h1" variant="h4" weight="semibold">
               <FormattedMessage id="operations.title" defaultMessage="Operations" />
@@ -74,6 +82,7 @@ export const Operations = async ({
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <MonthSwitcher
+              path="/operations"
               month={month}
               label={intl.formatDate(`${month}-01T00:00:00Z`, {
                 month: 'long',
@@ -119,7 +128,7 @@ export const Operations = async ({
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <dt className="text-body5-medium text-muted-foreground">{label}</dt>
                   <dd className="font-heading text-h5-semibold-mobile tabular-nums md:text-h5-semibold">
-                    {formatAmount(intl, total)}
+                    {formatAmount(intl, total).replace('-', '\u2212')}
                   </dd>
                 </div>
               </Card>
@@ -158,8 +167,23 @@ export const Operations = async ({
             </Card>
           </dl>
 
+          <Filters month={month} filters={filters} categories={categories} />
+
+          {isFiltered ? (
+            <p className="text-body5-normal text-muted-foreground" data-testid="found">
+              <FormattedMessage
+                id="operations.found"
+                defaultMessage="Found: {total}"
+                values={{ total: operations.total }}
+              />
+            </p>
+          ) : null}
+
           {operations.data.length ? (
-            <OperationsList>
+            <PendingContent
+              as="ul"
+              className="flex flex-col divide-y overflow-hidden rounded-theme-lg border bg-card shadow-xs"
+            >
               {operations.data.map((operation) => {
                 const category = operation.categoryId ? found.get(operation.categoryId) : undefined
 
@@ -173,11 +197,33 @@ export const Operations = async ({
                         date={formatOperationDate(intl, operation)}
                         meta={formatOperationMeta(operation)}
                       >
+                        {operation.isRefund ? (
+                          <Badge variant="outline">
+                            <FormattedMessage id="operation.refund" defaultMessage="Refund" />
+                          </Badge>
+                        ) : null}
+                        {operation.incomeMonth ? (
+                          <Badge variant="outline">
+                            <FormattedMessage
+                              id="operation.countedIn"
+                              defaultMessage="Counted in {month}"
+                              values={{ month: monthName(operation.incomeMonth) }}
+                            />
+                          </Badge>
+                        ) : null}
                         {category ? (
                           <Badge
                             variant="accent"
-                            className={getCategoryTone(category.id)}
-                            startIcon={<Icon as={getCategoryIcon(category)} className="h-3 w-3" />}
+                            className={cn(
+                              'border-transparent text-foreground',
+                              getCategoryColor(category).soft,
+                            )}
+                            startIcon={
+                              <Icon
+                                as={getCategoryIcon(category)}
+                                className={cn('h-3 w-3', getCategoryColor(category).text)}
+                              />
+                            }
                           >
                             {category.name}
                           </Badge>
@@ -188,18 +234,26 @@ export const Operations = async ({
                   </li>
                 )
               })}
-            </OperationsList>
+            </PendingContent>
           ) : (
             <Empty className="border bg-card">
               <EmptyMedia variant="icon">
                 <Icon as={Receipt} />
               </EmptyMedia>
               <EmptyDescription>
-                <FormattedMessage
-                  id="operations.empty"
-                  defaultMessage="There are no operations in this month"
-                />
+                {isFiltered ? (
+                  <FormattedMessage
+                    id="operations.nothingFound"
+                    defaultMessage="No operation fits these conditions"
+                  />
+                ) : (
+                  <FormattedMessage
+                    id="operations.empty"
+                    defaultMessage="There are no operations in this month"
+                  />
+                )}
               </EmptyDescription>
+              {isFiltered ? <ClearFilters month={month} /> : null}
             </Empty>
           )}
 
@@ -215,7 +269,7 @@ export const Operations = async ({
               <OperationsPagination page={page} totalPages={totalPages} />
             </div>
           ) : null}
-        </OperationsPending>
+        </PendingRegion>
       </ManageOperationProvider>
     </section>
   )

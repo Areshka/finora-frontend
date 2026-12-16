@@ -39,6 +39,13 @@ const upload = (page: Page, rows: Row[]) =>
 const row = (page: Page, text: string) =>
   page.getByRole('main').getByRole('listitem').filter({ hasText: text })
 
+/** Adds a category on its own page and comes back to the grid. */
+const addCategory = async (page: Page, name: string, english = false) => {
+  await page.getByRole('link', { name: english ? 'Add category' : 'Додати категорію' }).click()
+  await page.getByRole('textbox', { name: english ? 'Name' : 'Назва' }).fill(name)
+  await page.getByRole('button', { name: english ? 'Add' : 'Додати', exact: true }).click()
+}
+
 const fitsTheScreen = async (page: Page) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(page.viewportSize()!.width)
@@ -105,21 +112,22 @@ const addOperation = async (page: Page, values: Fill, english = false) => {
 
 const balance = (page: Page) => page.locator('[data-testid="total-balance"]:visible')
 
-/** The month picker: the month name opens two selects; a choice replaces the page and closes it. */
+/** The month and the year are two lists; a choice replaces the page. */
 const pickMonth = async (
   page: Page,
   english: boolean,
   choice: { year?: string; month?: string },
 ) => {
-  const choose = async (label: string, option: string | RegExp) => {
-    await page.getByRole('button', { name: english ? 'Choose a month' : 'Обрати місяць' }).click()
-    await page.getByRole('combobox', { name: label }).click()
-    await page.getByRole('option', { name: option, exact: typeof option === 'string' }).click()
-    await expect(page.getByRole('combobox')).toHaveCount(0)
+  const choose = async (label: string, option: string) => {
+    await page.getByRole('combobox', { name: label, exact: true }).click()
+    await page.getByRole('option', { name: new RegExp(`^${option}$`, 'i') }).click()
+    await expect(page.getByRole('combobox', { name: label, exact: true })).toHaveText(
+      new RegExp(`^${option}$`, 'i'),
+    )
   }
 
   if (choice.year) await choose(english ? 'Year' : 'Рік', choice.year)
-  if (choice.month) await choose(english ? 'Month' : 'Місяць', new RegExp(`^${choice.month}$`, 'i'))
+  if (choice.month) await choose(english ? 'Month' : 'Місяць', choice.month)
 }
 
 for (const viewport of [null, { width: 360, height: 740 }]) {
@@ -160,7 +168,7 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
         amount: '5000',
         description: 'Vyhadana Premiya',
       })
-      await expect(form(page).getByRole('combobox')).toHaveCount(0)
+      await expect(form(page).getByRole('combobox', { name: /Категорія|Category/ })).toHaveCount(0)
       await form(page).getByRole('button', { name: 'Зберегти' }).click()
       await expect(page).toHaveURL(/month=2026-11$/)
       await expect(row(page, 'Vyhadana Premiya')).toHaveCount(1)
@@ -239,18 +247,19 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await fitsTheScreen(page)
 
       const list = page.getByRole('main').getByRole('listitem')
-      await page.getByRole('textbox', { name: 'Нова категорія' }).fill('Vyhadana Ikonka')
+      await page.getByRole('link', { name: 'Додати категорію' }).click()
+      await page.getByRole('textbox', { name: 'Назва' }).fill('Vyhadana Ikonka')
       // Rarer icons are behind "Show more"
       await page.getByRole('button', { name: 'Показати більше' }).click()
       await page.getByRole('radio', { name: 'Тварини' }).click()
-      await page.getByRole('button', { name: 'Додати' }).click()
+      await fitsTheScreen(page)
+      await page.getByRole('button', { name: 'Додати', exact: true }).click()
       await expect(
         list.filter({ hasText: 'Vyhadana Ikonka' }).locator('svg.lucide-paw-print'),
       ).toHaveCount(1)
 
       // Without a choice the icon follows the name
-      await page.getByRole('textbox', { name: 'Нова категорія' }).fill('Vyhadani Podarunky')
-      await page.getByRole('button', { name: 'Додати' }).click()
+      await addCategory(page, 'Vyhadani Podarunky')
       await expect(list.filter({ hasText: 'Vyhadani Podarunky' })).toHaveCount(1)
       await expect(
         list.filter({ hasText: 'Vyhadani Podarunky' }).locator('svg.lucide-tag'),
@@ -265,28 +274,38 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await fitsTheScreen(page)
 
       const list = page.getByRole('main').getByRole('listitem')
-      await page.getByRole('textbox', { name: 'Нова категорія' }).fill('Vyhadana Kategoriya')
-      await page.getByRole('button', { name: 'Додати' }).click()
+      await addCategory(page, 'Vyhadana Kategoriya')
       await expect(list.filter({ hasText: 'Vyhadana Kategoriya' })).toHaveCount(1)
 
       // The same name in another case is a duplicate
-      await page.getByRole('textbox', { name: 'Нова категорія' }).fill(' vyhadana kategoriya ')
-      await page.getByRole('button', { name: 'Додати' }).click()
+      await addCategory(page, ' vyhadana kategoriya ')
       await expect(page.getByText('Така категорія вже є')).toBeVisible()
+      await page.getByRole('link', { name: 'До категорій' }).click()
       await expect(list.filter({ hasText: /vyhadana kategoriya/i })).toHaveCount(1)
 
+      // The name, the icon and the colour are changed on the page of the category
+      await list.getByRole('link', { name: 'Vyhadana Kategoriya' }).click()
+      await page.getByRole('textbox', { name: 'Назва' }).fill('Vyhadana Zminena')
+      await page.getByRole('radio', { name: 'Колір 5', exact: true }).click()
+      await fitsTheScreen(page)
+      await page.getByRole('button', { name: 'Зберегти' }).click()
+      await expect(page).toHaveURL(/\/categories$/)
+      await expect(
+        list.filter({ hasText: 'Vyhadana Zminena' }).locator('.text-series-5'),
+      ).toHaveCount(1)
+
       // An empty category goes after one confirmation
-      await page.getByRole('button', { name: 'Видалити категорію Vyhadana Kategoriya' }).click()
+      await list.getByRole('link', { name: 'Vyhadana Zminena' }).click()
+      await page.getByRole('button', { name: 'Видалити категорію' }).click()
       await fitsTheScreen(page)
       await page.getByRole('alertdialog').getByRole('button', { name: 'Скасувати' }).click()
-      await expect(list.filter({ hasText: 'Vyhadana Kategoriya' })).toHaveCount(1)
-      await page.getByRole('button', { name: 'Видалити категорію Vyhadana Kategoriya' }).click()
+      await page.getByRole('button', { name: 'Видалити категорію' }).click()
       await page.getByRole('alertdialog').getByRole('button', { name: 'Видалити' }).click()
-      await expect(list.filter({ hasText: 'Vyhadana Kategoriya' })).toHaveCount(0)
+      await expect(page).toHaveURL(/\/categories$/)
+      await expect(list.filter({ hasText: 'Vyhadana Zminena' })).toHaveCount(0)
 
       // A used one asks for another category and says how many operations move
-      await page.getByRole('textbox', { name: 'Нова категорія' }).fill('Vyhadana Zaminna')
-      await page.getByRole('button', { name: 'Додати' }).click()
+      await addCategory(page, 'Vyhadana Zaminna')
       await expect(list.filter({ hasText: 'Vyhadana Zaminna' })).toHaveCount(1)
       await page.goto('/operations?month=2026-12')
       await page.getByRole('button', { name: 'Додати операцію' }).click()
@@ -300,7 +319,8 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await expect(row(page, 'Vyhadanyi Tovar')).toContainText('Vyhadana Zaminna')
 
       await page.goto('/categories')
-      await page.getByRole('button', { name: 'Видалити категорію Vyhadana Zaminna' }).click()
+      await list.getByRole('link', { name: 'Vyhadana Zaminna' }).click()
+      await page.getByRole('button', { name: 'Видалити категорію' }).click()
       const dialog = page.getByRole('alertdialog')
       await dialog.getByRole('button', { name: 'Видалити' }).click()
       await expect(dialog.getByText('1 операція перейде')).toBeVisible()
@@ -490,7 +510,7 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await fitsTheScreen(page)
 
       // Another month has its own difference
-      await page.getByRole('button', { name: 'Попередній місяць' }).click()
+      await pickMonth(page, false, { month: 'листопад' })
       await expect(page).toHaveURL(/month=2026-11$/)
       await expect(balance(page).locator('dd')).not.toHaveClass(
         /text-success-foreground|text-destructive/,
@@ -518,13 +538,12 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
 
       await page.goto('/operations?month=2026-12')
       await expect(row(page, 'Vyhadanyi Kiosk')).toHaveCount(1)
-      await page.getByRole('button', { name: 'Обрати місяць' }).click()
-      await expect(page.getByRole('combobox', { name: 'Місяць' })).toBeVisible()
-      await expect(page.getByRole('combobox', { name: 'Рік' })).toBeVisible()
+      await expect(page.getByRole('combobox', { name: 'Місяць', exact: true })).toHaveText(
+        /грудень/i,
+      )
       await fitsTheScreen(page)
 
       // The year keeps the month, then the month is chosen
-      await page.keyboard.press('Escape')
       await pickMonth(page, false, { year: '2025' })
       await expect(page).toHaveURL(/month=2025-12$/)
       await expect(row(page, 'Vyhadanyi Kiosk')).toHaveCount(0)
@@ -538,13 +557,10 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await expect(balance(page).locator('dd')).toContainText(/^\+\s?700/)
       await fitsTheScreen(page)
 
-      // The arrows go on from the chosen month
-      await page.getByRole('button', { name: 'Наступний місяць' }).click()
+      await pickMonth(page, false, { month: 'квітень' })
       await expect(page).toHaveURL(/month=2025-04$/)
       await expect(page.getByText('У цьому місяці операцій немає')).toBeVisible()
-      await page.getByRole('button', { name: 'Попередній місяць' }).click()
-      await expect(page).toHaveURL(/month=2025-03$/)
-      await page.getByRole('button', { name: 'Попередній місяць' }).click()
+      await pickMonth(page, false, { month: 'лютий' })
       await expect(page).toHaveURL(/month=2025-02$/)
       await expect(page.getByRole('heading', { level: 2 })).toContainText(/лютий 2025/i)
     })
@@ -574,13 +590,11 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
 
       await page.goto('/en/categories')
       await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible()
-      await page.getByRole('textbox', { name: 'New category' }).fill('Vyhadana Kategoriya')
-      await page.getByRole('button', { name: 'Add', exact: true }).click()
+      await addCategory(page, 'Vyhadana Kategoriya', true)
       await expect(
         page.getByRole('main').getByRole('listitem').filter({ hasText: 'Vyhadana Kategoriya' }),
       ).toHaveCount(1)
-      await page.getByRole('textbox', { name: 'New category' }).fill('vyhadana kategoriya')
-      await page.getByRole('button', { name: 'Add', exact: true }).click()
+      await addCategory(page, 'vyhadana kategoriya', true)
       await expect(page.getByText('This category already exists')).toBeVisible()
       await fitsTheScreen(page)
 
@@ -641,9 +655,9 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await expect(page.locator('[data-testid="total-income"]:visible')).toContainText(
         amount('700'),
       )
-      await page.getByRole('button', { name: 'Next month' }).click()
+      await pickMonth(page, true, { month: 'April' })
       await expect(page).toHaveURL(/month=2025-04$/)
-      await page.getByRole('button', { name: 'Previous month' }).click()
+      await pickMonth(page, true, { month: 'March' })
       await expect(page).toHaveURL(/month=2025-03$/)
       await fitsTheScreen(page)
     })
