@@ -1,5 +1,7 @@
 {
   "deletedKeys": {},
-  "addedKeys": {},
+  "addedKeys": {
+    "home.hero.dashboard": "Go to the dashboard"
+  },
   "unresolvedKeys": {}
 }

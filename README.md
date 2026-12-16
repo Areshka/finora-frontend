@@ -2,7 +2,17 @@
 
 Web app of Finora, a personal finance application. The default UI language is Ukrainian, English is also available.
 
-Sign in, sign up, email verification, password reset and the account page are in place. Finance features are not built yet.
+Finora replaces retyping bank operations into a spreadsheet: upload a PrivatBank statement, check the suggested categories and see where the money went. It is made for both phone and desktop.
+
+## Features
+
+- **Statement import:** an Excel statement with one or several cards. Operations already uploaded are not duplicated, transfers between your own cards count as neither income nor expense, and a whole import can be cancelled.
+- **Operations:** the list of a month with search and filters; add, edit and delete by hand.
+- **Dashboard:** income, expenses and what is left in a month, with expenses by category.
+- **Categories:** add, edit and delete; operations of a deleted category move to another one.
+- **Account:** sign in with email and password or Google, email verification, password reset, profile and account deletion.
+
+The data comes from the API in the `finora-backend` repository. Product description and specs live in `finora-specs`.
 
 ## Stack
 
@@ -27,7 +37,7 @@ pnpm dev
 
 The app runs on http://localhost:3001.
 
-Signing in, registration and the account page need the backend API, expected on http://localhost:3000.
+Everything past the home page needs the backend API, expected on http://localhost:3000.
 
 ### Environment variables
 
@@ -105,6 +115,12 @@ scripts/          translations manager
 ```
 
 A layer imports only from the layers below it: `app > views > widgets > features > entities > shared`. Use the `@/` alias for `src/`.
+
+## Errors and unknown addresses
+
+- `[...rest]` sends every unknown address to the translated 404 page.
+- An `error.tsx` in each route group keeps the header on screen. "Try again" reads the data of the page anew, and the error code matches the server log.
+- `app/global-error.tsx` covers a failure of the root layout.
 
 ## Contributing
 

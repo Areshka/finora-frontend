@@ -1,7 +1,6 @@
 'use client'
 
 import { useIntl } from 'react-intl'
-import { useSession } from 'next-auth/react'
 
 import { FormattedMessage } from '@/shared/components/intl'
 import { Icon } from '@/shared/components/primitives/icon'
@@ -17,17 +16,13 @@ interface NavigationProps {
 
 export const MobileNavigation = ({ onClose }: NavigationProps) => {
   const intl = useIntl()
-  const { status } = useSession()
-  const links = status === 'authenticated' ? mainLinks : []
-
-  if (links.length === 0) return null
 
   return (
     <nav
       aria-label={intl.formatMessage({ id: 'nav.menu', defaultMessage: 'Menu' })}
       className="flex flex-col gap-1"
     >
-      {links.map(({ href, label, icon, prefetch }) => (
+      {mainLinks.map(({ href, label, icon, prefetch }) => (
         <NavLink
           key={href}
           href={href}

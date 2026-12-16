@@ -1,4 +1,5 @@
 import { Logo } from '@/shared/components/common/logo'
+import { SwitchLanguage } from '@/shared/components/common/switch-language'
 import { FormattedMessage } from '@/shared/components/intl'
 import { LinkBase } from '@/shared/components/primitives/link-base'
 import { Text } from '@/shared/components/ui/text'
@@ -43,6 +44,8 @@ export const Footer = () => {
           <Text variant="body5" className="text-muted-foreground">
             <FooterCopyright />
           </Text>
+          {/* The one place a guest can change the language */}
+          <SwitchLanguage />
         </div>
       </div>
     </footer>
