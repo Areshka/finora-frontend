@@ -2,10 +2,9 @@
 
 import { useRouter } from 'next/navigation'
 
+import { usePendingRegion } from '@/shared/components/common/pending-region'
 import { PaginationController } from '@/shared/components/common/pagination-controller'
 import { usePagination } from '@/shared/hooks/use-pagination'
-
-import { useOperationsPending } from './operations-pending'
 
 interface OperationsPaginationProps {
   page: number
@@ -15,7 +14,7 @@ interface OperationsPaginationProps {
 export const OperationsPagination = ({ page, totalPages }: OperationsPaginationProps) => {
   const router = useRouter()
   const { createUrl } = usePagination()
-  const { startTransition } = useOperationsPending()
+  const { startTransition } = usePendingRegion()
 
   return (
     <PaginationController

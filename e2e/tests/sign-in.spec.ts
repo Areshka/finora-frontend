@@ -38,7 +38,7 @@ test('signs in, and sign-out ends the session on the server (REQ-11, 16)', async
   await signOut(page)
 
   await signIn(page, email.toUpperCase())
-  await expect(page).toHaveURL(/localhost:\d+\/$/)
+  await expect(page).toHaveURL(/localhost:\d+\/dashboard$/)
   await hasSession(page)
 
   const { refreshToken } = await readSession(context)

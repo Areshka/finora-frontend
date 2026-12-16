@@ -11,7 +11,7 @@ import { usePageLocale } from '@/shared/services/intl/use-page-locale'
 
 interface ManageOperationState {
   categories: Pick<Category, 'id' | 'name' | 'icon'>[]
-  /** Called once an operation is added or changed, with the month of its date. */
+  /** Called once an operation is added or changed, with the month it is counted in. */
   onSaved: (month: string) => void
   /** Called once an operation is deleted. */
   onDeleted: () => void
@@ -28,8 +28,8 @@ interface ManageOperationProviderProps {
 
 /**
  * Gives the form and the menus of the rows one list of categories, sent once with the page.
- * The page reads on the server, so after a change it is read again; a date of another month
- * opens that month.
+ * The page reads on the server, so after a change it is read again; an operation counted in
+ * another month opens that month.
  */
 export const ManageOperationProvider = ({
   categories,

@@ -124,6 +124,25 @@
   --color-info-border: var(--info-border);
   --color-info-foreground: var(--info-foreground);
 
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+  --color-series-9: var(--series-9);
+  --color-series-10: var(--series-10);
+  --color-series-11: var(--series-11);
+  --color-series-12: var(--series-12);
+  --color-series-13: var(--series-13);
+  --color-series-14: var(--series-14);
+  --color-series-15: var(--series-15);
+  --color-series-16: var(--series-16);
+  --color-series-17: var(--series-17);
+  --color-series-18: var(--series-18);
+
   --color-success: var(--success);
   --color-success-border: var(--success-border);
   --color-success-foreground: var(--success-foreground);
@@ -464,6 +483,25 @@
 }
 
 :root {
+  /* Category colours. The first eight are in an order checked for colour blindness */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-9: #0e9fc4;
+  --series-10: #8d5524;
+  --series-11: #84b81a;
+  --series-12: #25408f;
+  --series-13: #a3123f;
+  --series-14: #827a00;
+  --series-15: #a826b8;
+  --series-16: #0b6b5d;
+  --series-17: #5d6f8c;
+  --series-18: #ff7a6b;
   --black: #000000;
   --white: #ffffff;
   --red-50: #fef1f1;
@@ -593,6 +631,24 @@
 }
 
 .dark {
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --series-9: #35c3e8;
+  --series-10: #c08552;
+  --series-11: #a8db3f;
+  --series-12: #6f8ff0;
+  --series-13: #e0487a;
+  --series-14: #bdb32a;
+  --series-15: #d65ce6;
+  --series-16: #2fbfa8;
+  --series-17: #93a6c4;
+  --series-18: #ffa094;
   --background: var(--black);
   --foreground: var(--gray-50);
   --outline-hover: var(--gray-900);

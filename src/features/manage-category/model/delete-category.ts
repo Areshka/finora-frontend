@@ -11,6 +11,8 @@ import { deleteCategory, parseHeldOperations } from '@/entities/category'
 import { toast } from '@/shared/components/ui/toaster'
 import { ApiError } from '@/shared/services/api'
 import { handleApiError } from '@/shared/services/error'
+import { localizePath } from '@/shared/services/intl/localize-path'
+import { usePageLocale } from '@/shared/services/intl/use-page-locale'
 
 /**
  * Deleting a category: first without a replacement. A category that holds operations is refused
@@ -19,12 +21,14 @@ import { handleApiError } from '@/shared/services/error'
 export const useDeleteCategory = (id: string, onDone: () => void) => {
   const intl = useIntl()
   const router = useRouter()
+  const locale = usePageLocale()
   const { data: session } = useSession()
   const [held, setHeld] = useState<number | null>(null)
 
   const remove = useMutation({
     mutationFn: (moveTo?: string) => deleteCategory(session?.accessToken ?? '', id, moveTo),
     onSuccess: () => {
+      router.replace(localizePath('/categories', locale))
       router.refresh()
       toast({
         variant: 'success',

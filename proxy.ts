@@ -32,6 +32,7 @@ const getLocaleFromPath = (path: string): string => {
 
 const PROTECTED_PAGES = [
   '/account',
+  '/dashboard',
   '/sign-up/verify-email',
   '/import',
   '/imports',
@@ -80,8 +81,11 @@ export default withAuth(
     const { accessTokenData, error } = token ?? {}
     const isAuthenticated = !!accessTokenData && !error
 
+    // A signed-in person has no use for the page that describes the app
     if (normalizePath === '/') {
-      return i18nRouterResponse
+      if (!isAuthenticated) return i18nRouterResponse
+
+      return redirect(req.url, accessTokenData.confirmed ? '/dashboard' : '/sign-up/verify-email')
     }
 
     // An expired access token is not a reason to leave: the page renews it

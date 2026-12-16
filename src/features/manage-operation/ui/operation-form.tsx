@@ -5,7 +5,9 @@ import { useIntl } from 'react-intl'
 import { FormattedMessage } from '@/shared/components/intl'
 import type { Operation } from '@/entities/operation'
 
+import { MonthYearSelect } from '@/shared/components/common/month-year-select'
 import { Button } from '@/shared/components/ui/button'
+import { Checkbox } from '@/shared/components/ui/checkbox'
 import {
   Form,
   FormContainer,
@@ -27,7 +29,13 @@ import {
 } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
 
-import { MIN_DATE, MAX_DATE, type OperationFormType, useOperationForm } from '../model/form'
+import {
+  DESCRIPTION_LENGTH,
+  MAX_DATE,
+  MIN_DATE,
+  type OperationFormType,
+  useOperationForm,
+} from '../model/form'
 import { useManageOperation } from '../model/manage-operation-context'
 
 interface OperationFormProps {
@@ -35,6 +43,9 @@ interface OperationFormProps {
   operation?: Operation
   onDone: () => void
 }
+
+/** A list cannot hold an empty value, so a refund without a category has its own. */
+const NO_CATEGORY = 'none'
 
 const TYPES: { type: Exclude<OperationFormType, 'transfer'>; testId: string }[] = [
   { type: 'expense', testId: 'type-expense' },
@@ -54,6 +65,9 @@ export const OperationForm = ({ operation, onDone }: OperationFormProps) => {
 
   const type = form.watch('type')
   const isTransfer = type === 'transfer'
+  const isRefund = form.watch('isRefund')
+  const date = form.watch('date')
+  const isLongDescription = (operation?.description.length ?? 0) > DESCRIPTION_LENGTH
 
   return (
     <Form {...form}>
@@ -143,6 +157,86 @@ export const OperationForm = ({ operation, onDone }: OperationFormProps) => {
           )}
         />
 
+        {type === 'income' ? (
+          <FormField
+            control={form.control}
+            name="isRefund"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center gap-3">
+                <FormControl aria-labelledby={undefined}>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                  />
+                </FormControl>
+                <FormLabel>
+                  <FormattedMessage
+                    id="operationForm.refund"
+                    defaultMessage="This is a refund: money given back"
+                  />
+                </FormLabel>
+              </FormItem>
+            )}
+          />
+        ) : null}
+
+        {type === 'income' && !isRefund ? (
+          <FormField
+            control={form.control}
+            name="incomeMonth"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  <FormattedMessage id="operationForm.countIn" defaultMessage="Count in month" />
+                </FormLabel>
+                <MonthYearSelect
+                  value={field.value || date.slice(0, 7)}
+                  onChange={(month) => field.onChange(month === date.slice(0, 7) ? '' : month)}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
+
+        {type === 'income' && isRefund ? (
+          <FormField
+            control={form.control}
+            name="categoryId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  <FormattedMessage id="operationForm.category" defaultMessage="Category" />
+                </FormLabel>
+                <Select
+                  value={field.value || NO_CATEGORY}
+                  onValueChange={(value) => field.onChange(value === NO_CATEGORY ? '' : value)}
+                >
+                  <FormControl aria-labelledby={undefined}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent className="max-h-[min(24rem,var(--radix-select-content-available-height))]">
+                    <SelectItem value={NO_CATEGORY}>
+                      <FormattedMessage
+                        id="operationForm.noCategory"
+                        defaultMessage="Without a category"
+                      />
+                    </SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
+
         {type === 'expense' ? (
           <FormField
             control={form.control}
@@ -186,7 +280,12 @@ export const OperationForm = ({ operation, onDone }: OperationFormProps) => {
                 <FormattedMessage id="operationForm.description" defaultMessage="Description" />
               </FormLabel>
               <FormControl aria-labelledby={undefined}>
-                <Textarea {...field} rows={2} maxLength={500} />
+                <Textarea
+                  {...field}
+                  rows={2}
+                  // A longer description of a statement may stay, so nothing cuts it
+                  maxLength={isLongDescription ? undefined : DESCRIPTION_LENGTH}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

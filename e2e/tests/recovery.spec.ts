@@ -44,7 +44,7 @@ test('sets a new password with an emailed code, and signs out the other browser 
   const otherContext = await browser.newContext()
   const other = await otherContext.newPage()
   await signIn(other, email)
-  await expect(other).toHaveURL(/localhost:\d+\/$/)
+  await expect(other).toHaveURL(/localhost:\d+\/dashboard$/)
   await hasSession(other)
 
   await page.goto('/sign-in')
@@ -73,7 +73,7 @@ test('sets a new password with an emailed code, and signs out the other browser 
   await signIn(page, email)
   await expect(page.getByText('Неправильна ел. пошта або пароль')).toBeVisible()
   await signIn(page, email, NEW_PASSWORD)
-  await expect(page).toHaveURL(/localhost:\d+\/$/)
+  await expect(page).toHaveURL(/localhost:\d+\/dashboard$/)
   await hasSession(page)
 })
 

@@ -10,6 +10,8 @@ import { fakeGoogleIssuer } from '../helpers/google-setup'
 
 const PROFILE = '/account/my-account'
 const HOME = /localhost:\d+\/$/
+// A signed-in person is taken from the home page to the dashboard
+const DASHBOARD = /localhost:\d+\/dashboard$/
 const NEW_PASSWORD = 'An0therSecret'
 
 const firstName = (page: Page) => page.locator('input[name="firstName"]')
@@ -140,7 +142,7 @@ test('changes the password, and keeps it when the current one is wrong (REQ-04)'
   await signIn(page, email, PASSWORD)
   await expect(page.getByText('Неправильна ел. пошта або пароль')).toBeVisible()
   await signIn(page, email, NEW_PASSWORD)
-  await expect(page).toHaveURL(HOME)
+  await expect(page).toHaveURL(DASHBOARD)
   await hasSession(page)
 })
 
@@ -180,7 +182,7 @@ test.describe('an account made with Google', () => {
 
     await context.clearCookies()
     await signIn(page, email, NEW_PASSWORD)
-    await expect(page).toHaveURL(HOME)
+    await expect(page).toHaveURL(DASHBOARD)
     await hasSession(page)
   })
 })

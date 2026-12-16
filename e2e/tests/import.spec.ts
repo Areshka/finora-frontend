@@ -163,7 +163,8 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await expect(shown(page, 'total-expenses')).toContainText(amount('2 534'))
       await fitsTheScreen(page)
 
-      await page.getByRole('button', { name: 'Попередній місяць' }).click()
+      await page.getByRole('combobox', { name: 'Місяць', exact: true }).click()
+      await page.getByRole('option', { name: 'Жовтень', exact: true }).click()
       await expect(page).toHaveURL(/month=2026-10$/)
       await expect(page.getByText('У цьому місяці операцій немає')).toBeVisible()
 
@@ -189,7 +190,8 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
       await expect(page.getByRole('main').getByRole('listitem')).toContainText('Комунальні')
 
-      await page.getByRole('button', { name: 'Попередній місяць' }).click()
+      await page.getByRole('combobox', { name: 'Місяць', exact: true }).click()
+      await page.getByRole('option', { name: 'Листопад', exact: true }).click()
       await expect(page).toHaveURL(/month=2026-11$/)
       await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(5)
     })
