@@ -9,7 +9,7 @@ export const NotFoundScreen = () => (
   <section className="flex flex-col flex-1">
     <div className="container-xl flex flex-1 items-center justify-center text-center w-full py-20">
       <div className="flex w-full sm:w-[600px] flex-col items-center gap-4">
-        <Text as="h1" variant="h1" weight="bold" className="text-foreground">
+        <Text variant="h1" weight="bold" className="text-foreground" aria-hidden>
           <FormattedMessage id="notFound.errorCode" defaultMessage="404" />
         </Text>
         <Text as="h1" variant="h3" weight="bold" className="text-foreground">

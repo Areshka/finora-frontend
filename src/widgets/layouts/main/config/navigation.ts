@@ -18,7 +18,7 @@ const messages = defineMessages({
   imports: { id: 'nav.imports', defaultMessage: 'Imports' },
 })
 
-/** Shown to a signed-in person only: every page here needs an account. */
+/** Every page here needs an account: the proxy sends a guest to sign-in. */
 export const mainLinks: MainLink[] = [
   { href: '/dashboard', label: messages.dashboard, icon: LayoutDashboard },
   { href: '/operations', label: messages.operations, icon: ListChecks },
