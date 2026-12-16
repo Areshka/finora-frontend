@@ -1,7 +1,10 @@
 {
   "deletedKeys": {},
   "addedKeys": {
-    "home.hero.dashboard": "Go to the dashboard"
+    "meta.home.description": "Finora reads your PrivatBank statement and suggests categories. Check them and see where your money went this month.",
+    "meta.home.title": "Finora — track spending from your PrivatBank statement",
+    "meta.sessionIsOver.description": "Sign in again to continue.",
+    "meta.sessionIsOver.title": "Session is over"
   },
   "unresolvedKeys": {}
 }

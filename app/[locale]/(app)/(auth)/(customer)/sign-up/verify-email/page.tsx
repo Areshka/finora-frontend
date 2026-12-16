@@ -6,6 +6,7 @@ import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
 export const generateMetadata = createPageMetadata({
   url: '/sign-up/verify-email',
+  isHiddenFromSearch: true,
   title: defineMessage({ id: 'meta.verifyEmail.title', defaultMessage: 'Email Verification' }),
   description: defineMessage({
     id: 'meta.verifyEmail.description',

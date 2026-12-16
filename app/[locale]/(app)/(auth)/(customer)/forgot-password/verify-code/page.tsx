@@ -6,6 +6,7 @@ import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
 export const generateMetadata = createPageMetadata({
   url: '/forgot-password/verify-code',
+  isHiddenFromSearch: true,
   title: defineMessage({ id: 'meta.recoveryCode.title', defaultMessage: 'Check Your Email' }),
   description: defineMessage({
     id: 'meta.recoveryCode.description',

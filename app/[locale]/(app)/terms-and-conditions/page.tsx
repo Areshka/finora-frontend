@@ -7,6 +7,7 @@ import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
 export const generateMetadata = createPageMetadata({
   url: '/terms-and-conditions',
+  isPublic: true,
   title: defineMessage({ id: 'meta.terms.title', defaultMessage: 'Terms and Conditions' }),
   description: defineMessage({
     id: 'meta.terms.description',
