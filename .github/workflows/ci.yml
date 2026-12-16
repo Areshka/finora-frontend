@@ -32,7 +32,7 @@ jobs:
           fi
 
   check:
-    name: Typecheck, lint, test
+    name: Typecheck, lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,3 +50,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:ci
+      # No .env here: the addresses are baked into the bundle and only have to be present
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_APP_ENV: local
+          NEXT_PUBLIC_APP_URL: http://localhost:3001
+          NEXT_PUBLIC_API_URL: http://localhost:3000
