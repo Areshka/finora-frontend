@@ -86,12 +86,12 @@ Start the app with `pnpm dev`, then in another terminal:
 
 ```bash
 pnpm e2e:install
-pnpm e2e --project=chromium
+pnpm e2e
 ```
 
 The Google tests are skipped unless the web app and the API both run with `GOOGLE_ISSUER=http://localhost:8026` and the same `GOOGLE_CLIENT_ID`; any made-up ID and secret will do. The run starts the fake Google itself.
 
-`e2e:install` downloads Chromium only. To run every browser from the Playwright config, install them with `pnpm exec playwright install --with-deps` and run `pnpm e2e`.
+The tests run in Chromium only, on a computer and on a phone viewport; `e2e:install` downloads it.
 
 ### API types
 

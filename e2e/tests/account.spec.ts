@@ -14,12 +14,15 @@ const HOME = /localhost:\d+\/$/
 const DASHBOARD = /localhost:\d+\/dashboard$/
 const NEW_PASSWORD = 'An0therSecret'
 
-const firstName = (page: Page) => page.locator('input[name="firstName"]')
-const lastName = (page: Page) => page.locator('input[name="lastName"]')
-const phone = (page: Page) => page.locator('input[type="tel"]')
-const current = (page: Page) => page.locator('input[name="currentPassword"]')
-const next = (page: Page) => page.locator('input[name="newPassword"]')
-const again = (page: Page) => page.locator('input[name="confirmPassword"]')
+// While a page is streamed in, a hidden copy of it waits outside `main`
+const content = (page: Page) => page.getByRole('main')
+
+const firstName = (page: Page) => content(page).locator('input[name="firstName"]')
+const lastName = (page: Page) => content(page).locator('input[name="lastName"]')
+const phone = (page: Page) => content(page).locator('input[type="tel"]')
+const current = (page: Page) => content(page).locator('input[name="currentPassword"]')
+const next = (page: Page) => content(page).locator('input[name="newPassword"]')
+const again = (page: Page) => content(page).locator('input[name="confirmPassword"]')
 
 const noHorizontalScroll = async (page: Page) =>
   expect
@@ -42,7 +45,7 @@ const account = async (page: Page, name: string) => {
 }
 
 const save = (page: Page, form: string) =>
-  page
+  content(page)
     .locator('form', { has: page.locator(form) })
     .getByRole('button', { name: 'Зберегти' })
     .click()
@@ -59,10 +62,10 @@ test('shows the data, saves the name and the phone, clears the phone (REQ-01, 02
   const email = await account(page, 'profile')
 
   // The email: disabled, never sent
-  const emailField = page.locator('input[name="email"]')
+  const emailField = content(page).locator('input[name="email"]')
   await expect(emailField).toHaveValue(email)
   await expect(emailField).toBeDisabled()
-  await expect(page.getByText('Ел. пошту змінити не можна.')).toBeVisible()
+  await expect(content(page).getByText('Ел. пошту змінити не можна.')).toBeVisible()
 
   await firstName(page).fill('Олена')
   await lastName(page).fill('Шевченко')
@@ -167,8 +170,10 @@ test.describe('an account made with Google', () => {
     await expect(page).toHaveURL(/\/sign-up\/success$/)
 
     await page.goto(PROFILE)
-    await expect(page.getByText('Акаунт створено через Google', { exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Задати пароль' })).toBeVisible()
+    await expect(
+      content(page).getByText('Акаунт створено через Google', { exact: true }),
+    ).toBeVisible()
+    await expect(content(page).getByRole('heading', { name: 'Задати пароль' })).toBeVisible()
     await expect(current(page)).toHaveCount(0)
 
     await next(page).fill(NEW_PASSWORD)
@@ -177,7 +182,7 @@ test.describe('an account made with Google', () => {
     await expect(page.getByText('Пароль задано')).toBeVisible()
 
     // The block is now the usual one
-    await expect(page.getByRole('heading', { name: 'Зміна пароля' })).toBeVisible()
+    await expect(content(page).getByRole('heading', { name: 'Зміна пароля' })).toBeVisible()
     await expect(current(page)).toBeVisible()
 
     await context.clearCookies()
@@ -234,9 +239,9 @@ test('is translated and has no horizontal scroll on a phone (INV-2, INV-3)', asy
   await confirm(page, email)
 
   await page.goto(`/en${PROFILE}`)
-  await expect(page.getByRole('heading', { name: 'My Account' })).toBeVisible()
-  await expect(page.getByText('The email cannot be changed.')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Change Password' })).toBeVisible()
+  await expect(content(page).getByRole('heading', { name: 'My Account' })).toBeVisible()
+  await expect(content(page).getByText('The email cannot be changed.')).toBeVisible()
+  await expect(content(page).getByRole('heading', { name: 'Change Password' })).toBeVisible()
   await noHorizontalScroll(page)
 
   await page.getByRole('button', { name: 'Delete Account' }).click()
@@ -258,9 +263,9 @@ test('is translated and has no horizontal scroll on a phone (INV-2, INV-3)', asy
 test('switches the theme and the language, and counts what the account holds', async ({ page }) => {
   await account(page, 'preferences')
 
-  await expect(page.getByText('Імпортовані операції')).toBeVisible()
+  await expect(content(page).getByText('Імпортовані операції')).toBeVisible()
 
-  await page.locator('#account-theme').click()
+  await content(page).locator('#account-theme').click()
   await page.getByRole('option', { name: 'Темна' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
   await page.reload()
@@ -269,5 +274,5 @@ test('switches the theme and the language, and counts what the account holds', a
   await page.getByRole('main').getByRole('combobox').filter({ hasText: 'Українська' }).click()
   await page.getByRole('option', { name: 'Англійська' }).click()
   await expect(page).toHaveURL(/\/en\/account\/my-account$/)
-  await expect(page.getByRole('heading', { name: 'My Account' })).toBeVisible()
+  await expect(content(page).getByRole('heading', { name: 'My Account' })).toBeVisible()
 })

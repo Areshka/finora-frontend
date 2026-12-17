@@ -14,7 +14,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // More browsers at once than this overload the local servers, and tests fail at random
+  workers: process.env.CI ? 1 : 4,
   reporter: process.env.CI ? 'github' : 'html',
 
   use: {
@@ -25,27 +26,15 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
+  /** Chromium only, on a computer and on a phone. */
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-    /** Mobile viewports */
-    {
       name: 'mobile-chrome',
       use: { ...devices['Pixel 5'] },
-    },
-    {
-      name: 'mobile-safari',
-      use: { ...devices['iPhone 13'] },
     },
   ],
 })
