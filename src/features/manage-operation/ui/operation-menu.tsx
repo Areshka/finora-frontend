@@ -27,7 +27,7 @@ import {
 
 import { useDeleteOperation } from '../model/delete-operation'
 
-import { OperationFormDialog } from './operation-form-dialog'
+import { LazyOperationFormDialog } from './lazy-operation-form-dialog'
 
 type Mode = 'edit' | 'delete' | null
 
@@ -95,7 +95,7 @@ export const OperationMenu = ({ operation }: { operation: Operation }) => {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {mode === 'edit' ? <OperationFormDialog operation={operation} onClose={close} /> : null}
+      {mode === 'edit' ? <LazyOperationFormDialog operation={operation} onClose={close} /> : null}
       {mode === 'delete' ? <DeleteOperation id={operation.id} onClose={close} /> : null}
     </>
   )

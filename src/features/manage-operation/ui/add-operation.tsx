@@ -7,7 +7,7 @@ import { FormattedMessage } from '@/shared/components/intl'
 import { Icon } from '@/shared/components/primitives/icon'
 import { Button } from '@/shared/components/ui/button'
 
-import { OperationFormDialog } from './operation-form-dialog'
+import { LazyOperationFormDialog } from './lazy-operation-form-dialog'
 
 /** The "Add an operation" button and its form. */
 export const AddOperation = () => {
@@ -22,7 +22,7 @@ export const AddOperation = () => {
       >
         <FormattedMessage id="operations.add" defaultMessage="Add an operation" />
       </Button>
-      {isOpen ? <OperationFormDialog onClose={() => setIsOpen(false)} /> : null}
+      {isOpen ? <LazyOperationFormDialog onClose={() => setIsOpen(false)} /> : null}
     </>
   )
 }
