@@ -3,7 +3,7 @@
  */
 import { expect, test } from '@playwright/test'
 
-import { confirm, newEmail, register, signIn } from '../helpers/auth'
+import { confirm, headerActions, newEmail, register, signIn } from '../helpers/auth'
 
 test('serves the whole page without scripts (HOME-1)', async ({ request }) => {
   const response = await request.get('/')
@@ -41,6 +41,16 @@ test('leads a guest to registration and to sign-in (HOME-1)', async ({ page }) =
   await expect(page).toHaveURL(/\/sign-in$/)
 })
 
+test('shows a guest no page that needs an account (HOME-8)', async ({ page }) => {
+  await page.goto('/')
+  const header = await headerActions(page)
+
+  await expect(header.getByRole('link', { name: 'Увійти' })).toBeVisible()
+  for (const name of ['Дашборд', 'Операції', 'Імпорт', 'Категорії', 'Імпорти']) {
+    await expect(header.getByRole('link', { name, exact: true })).toHaveCount(0)
+  }
+})
+
 test('is in English and fits the screen (INV-2, INV-3)', async ({ page }) => {
   await page.goto('/en')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('See where your money goes')
@@ -69,6 +79,11 @@ test('is open to a signed-in person, with a way to the dashboard (HOME-5, HOME-6
   await page.goto('/')
   await expect(page).toHaveURL(/:\d+\/$/)
   await expect(page.getByRole('link', { name: 'Створити акаунт' })).toHaveCount(0)
+  await expect(
+    (await headerActions(page)).getByRole('link', { name: 'Імпорти', exact: true }),
+  ).toBeVisible()
+  // Reload closes the menu of a narrow screen
+  await page.reload()
   await page.getByRole('link', { name: 'Перейти на дашборд' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
 })
