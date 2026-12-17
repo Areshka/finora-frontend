@@ -1,5 +1,6 @@
 'use client'
 
+import { useSession } from 'next-auth/react'
 import { useIntl } from 'react-intl'
 
 import { FormattedMessage } from '@/shared/components/intl'
@@ -16,6 +17,9 @@ interface NavigationProps {
 
 export const MobileNavigation = ({ onClose }: NavigationProps) => {
   const intl = useIntl()
+  const { status } = useSession()
+
+  if (status !== 'authenticated') return null
 
   return (
     <nav

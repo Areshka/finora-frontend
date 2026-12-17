@@ -1,5 +1,6 @@
 'use client'
 
+import { useSession } from 'next-auth/react'
 import { useIntl } from 'react-intl'
 
 import { FormattedMessage } from '@/shared/components/intl'
@@ -12,6 +13,10 @@ import { navItem, navItemActive } from '../lib/nav-item'
 
 export const DesktopNavigation = ({ className }: { className?: string }) => {
   const intl = useIntl()
+  const { status } = useSession()
+
+  // Every link needs an account, so there are none until the session says there is one
+  if (status !== 'authenticated') return null
 
   return (
     <nav

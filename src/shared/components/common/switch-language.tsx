@@ -35,7 +35,11 @@ export const SwitchLanguage = () => {
 
   return (
     <Select onValueChange={handleChange} key={currentLocale} value={currentLocale}>
-      <SelectTrigger className="w-auto">
+      {/* A combobox takes no name from its content, so without this the button has none */}
+      <SelectTrigger
+        aria-label={intl.formatMessage({ id: 'language.select', defaultMessage: 'Language' })}
+        className="w-auto"
+      >
         {options.find((o) => o.value === currentLocale)?.label}
       </SelectTrigger>
       <SelectContent>
