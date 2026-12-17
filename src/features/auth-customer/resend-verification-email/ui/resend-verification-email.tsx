@@ -7,5 +7,8 @@ import { useResendVerificationEmail } from '../model/use-resend-verification-ema
 export const ResendVerificationEmail = ({ accessToken }: { accessToken: string }) => {
   const { isDisabled, handleClick } = useResendVerificationEmail({ accessToken })
 
-  return <ResendVerification isDisabled={isDisabled} onClick={handleClick} />
+  // Without the token from the session the API turns the request away
+  return (
+    <ResendVerification isDisabled={isDisabled} isLoading={!accessToken} onClick={handleClick} />
+  )
 }

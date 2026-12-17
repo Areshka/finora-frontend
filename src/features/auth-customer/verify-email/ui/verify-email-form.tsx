@@ -19,7 +19,8 @@ export const VerifyEmailForm = ({
   return (
     <VerifyCode
       form={form}
-      isPending={isControlledPending || isPending}
+      // Without the token from the session the API turns the code away
+      isPending={isControlledPending || isPending || !accessToken}
       handleSubmit={handleSubmit}
       additionalAction={<ResendVerificationEmail accessToken={accessToken} />}
     />

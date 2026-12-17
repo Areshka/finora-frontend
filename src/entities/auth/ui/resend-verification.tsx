@@ -8,6 +8,8 @@ import { cn } from '@/shared/lib/utils'
 
 interface ResendVerificationProps {
   isDisabled?: boolean
+  /** Not yet able to send; unlike `isDisabled`, says nothing about the limit */
+  isLoading?: boolean
   isDescription?: boolean
   label?: string
   className?: string
@@ -15,7 +17,8 @@ interface ResendVerificationProps {
 }
 
 export const ResendVerification = ({
-  isDisabled,
+  isDisabled = false,
+  isLoading = false,
   label,
   isDescription = true,
   className,
@@ -34,7 +37,7 @@ export const ResendVerification = ({
           </Text>
         ) : null}
 
-        <Button variant="ghost" size="md" onClick={onClick} disabled={isDisabled}>
+        <Button variant="ghost" size="md" onClick={onClick} disabled={isDisabled || isLoading}>
           {label ??
             intl.formatMessage({ id: 'auth.code.resend', defaultMessage: 'Click to Resend' })}
         </Button>
