@@ -214,7 +214,9 @@ test('works again after the Google window is closed', async ({ page }) => {
 test('goes to Google in the same tab when the window is blocked', async ({ page }) => {
   await page.addInitScript(() => (window.open = () => null))
   const email = newEmail('google-blocked')
-  await page.goto('/sign-in')
+  // Two first requests for the session may each set their own CSRF cookie, and a click
+  // between their answers is turned away
+  await page.goto('/sign-in', { waitUntil: 'networkidle' })
 
   await page.getByRole('button', { name: BUTTON }).click()
   await consent(page, email, 'allow')

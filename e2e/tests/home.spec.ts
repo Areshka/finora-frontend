@@ -15,9 +15,7 @@ test('serves the whole page without scripts (HOME-1)', async ({ request }) => {
   expect(html).toContain('Як це працює')
 })
 
-test('names itself for search engines in both languages (SEO-1, SEO-3)', async ({
-  request,
-}) => {
+test('names itself for search engines in both languages (SEO-1, SEO-3)', async ({ request }) => {
   const html = await (await request.get('/en')).text()
 
   expect(html).toContain('<title>Finora — track spending from your PrivatBank statement</title>')
