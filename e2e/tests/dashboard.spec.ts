@@ -288,7 +288,10 @@ test.describe('on a narrow phone', () => {
     await signedIn(page, 'dashboard-phone')
     await page.goto('/en/dashboard')
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
-    await expect(page.getByText('There are no operations in this month')).toBeVisible()
+    // Within `main`: while the page streams in, a hidden copy of it waits outside
+    await expect(
+      page.getByRole('main').getByText('There are no operations in this month'),
+    ).toBeVisible()
     await expect(card(page, 'daily')).toBeVisible()
     await fitsTheScreen(page)
 
