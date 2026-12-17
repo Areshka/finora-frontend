@@ -118,5 +118,7 @@ export default withAuth(
 )
 // only applies this middleware to files in the app directory
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|static|manifest.webmanifest).*)'],
+  matcher: [
+    '/((?!api|_next/static|_next/image|favicon.ico|static|manifest.webmanifest|robots.txt|sitemap.xml|common/).*)',
+  ],
 }

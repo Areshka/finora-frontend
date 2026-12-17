@@ -6,6 +6,7 @@ import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
 export const generateMetadata = createPageMetadata({
   url: '/sign-up/google',
+  isHiddenFromSearch: true,
   title: defineMessage({ id: 'meta.signUp.title', defaultMessage: 'Sign Up' }),
   description: defineMessage({
     id: 'meta.signUp.description',

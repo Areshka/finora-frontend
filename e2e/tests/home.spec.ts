@@ -15,6 +15,22 @@ test('serves the whole page without scripts (HOME-1)', async ({ request }) => {
   expect(html).toContain('Як це працює')
 })
 
+test('names itself for search engines in both languages (SEO-1, SEO-3)', async ({
+  request,
+}) => {
+  const html = await (await request.get('/en')).text()
+
+  expect(html).toContain('<title>Finora — track spending from your PrivatBank statement</title>')
+  expect(html).toMatch(/rel="canonical" href="[^"]+\/en"/)
+  expect(html).toMatch(/hrefLang="uk"/i)
+  expect(html).toMatch(/hrefLang="x-default"/i)
+  expect(html).toContain('/static/og/en.png')
+
+  for (const path of ['/robots.txt', '/sitemap.xml', '/common/sitemap.xml']) {
+    expect((await request.get(path)).ok(), path).toBe(true)
+  }
+})
+
 test('leads a guest to registration and to sign-in (HOME-1)', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Створити акаунт' }).click()

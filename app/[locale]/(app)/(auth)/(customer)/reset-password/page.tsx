@@ -6,6 +6,7 @@ import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
 export const generateMetadata = createPageMetadata({
   url: '/reset-password',
+  isHiddenFromSearch: true,
   title: defineMessage({ id: 'meta.resetPassword.title', defaultMessage: 'Reset Password' }),
   description: defineMessage({
     id: 'meta.resetPassword.description',
