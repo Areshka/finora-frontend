@@ -17,6 +17,9 @@ export default defineConfig({
   // More browsers at once than this overload the local servers, and tests fail at random
   workers: process.env.CI ? 1 : 4,
   reporter: process.env.CI ? 'github' : 'html',
+  // A local dev server compiles each page on its first visit, so the first run needs more time
+  timeout: process.env.CI ? 30_000 : 60_000,
+  expect: { timeout: process.env.CI ? 5_000 : 10_000 },
 
   use: {
     /** Base URL of the web app (Next.js dev server) */

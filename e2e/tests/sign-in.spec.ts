@@ -64,6 +64,9 @@ test('renews an expired access token without asking, and asks when it cannot (RE
     .poll(async () => ((await readSession(context)).accessTokenData as { exp: number }).exp)
     .toBeGreaterThan(Date.now() / 1000 + 10 * 60)
 
+  // Leave the app first: a late answer about the session would put the old cookie back
+  await page.goto('about:blank')
+
   // A session the API no longer knows, as after 30 idle days
   await expireAccessToken(context, 'gone')
   await page.goto('/account/my-account')

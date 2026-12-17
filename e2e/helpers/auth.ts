@@ -1,4 +1,5 @@
 /** Accounts for the browser tests, made through the screens. Emails are read from Mailpit. */
+import { randomUUID } from 'crypto'
 import { existsSync } from 'fs'
 
 import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test'
@@ -7,7 +8,9 @@ import { decode, encode, type JWT } from 'next-auth/jwt'
 const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025'
 export const PASSWORD = 'Sup3rSecretPass'
 
-export const newEmail = (name: string) => `e2e-${name}-${Date.now().toString(36)}@example.com`
+// The random part keeps apart tests that start in the same millisecond
+export const newEmail = (name: string) =>
+  `e2e-${name}-${Date.now().toString(36)}-${randomUUID().slice(0, 8)}@example.com`
 
 interface Mail {
   subject: string
@@ -38,8 +41,14 @@ export const latestMail = async (email: string, subject?: string): Promise<Mail>
   return { subject: message.Subject, code: /\b\d{6}\b/.exec(message.Text)?.[0] ?? '' }
 }
 
+/**
+ * Opens a form that signs in. Two first requests for the session may each set their own CSRF
+ * cookie, and a form sent between their answers is turned away, so wait for both.
+ */
+const openForm = (page: Page, path: string) => page.goto(path, { waitUntil: 'networkidle' })
+
 export const signUp = async (page: Page, email: string, path = '/sign-up') => {
-  await page.goto(path)
+  await openForm(page, path)
   await page.locator('input[name="email"]').fill(email)
   const passwords = page.locator('input[type="password"]')
   await passwords.nth(0).fill(PASSWORD)
@@ -120,7 +129,7 @@ export const signOut = async (page: Page) => {
 }
 
 export const signIn = async (page: Page, email: string, password = PASSWORD, path = '/sign-in') => {
-  await page.goto(path)
+  await openForm(page, path)
   await page.locator('input[name="email"]').fill(email)
   await page.locator('input[name="password"]').fill(password)
   await page.getByRole('button', { name: /^(Увійти|Sign in)$/ }).click()
