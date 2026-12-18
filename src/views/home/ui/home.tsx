@@ -2,6 +2,8 @@ import { PublicStatsBlock, type PublicStats } from '@/entities/stats'
 
 import { CoinsIllustration, PieIllustration } from '@/shared/components/common/illustrations'
 import { FormattedMessage } from '@/shared/components/intl'
+import { LinkBase } from '@/shared/components/primitives/link-base'
+import { linkStyles } from '@/shared/components/ui/link'
 import { Text } from '@/shared/components/ui/text'
 import { cn } from '@/shared/lib/utils'
 
@@ -118,6 +120,10 @@ export const Home = ({ stats, locale }: Props) => {
               </li>
             ))}
           </ol>
+          {/* `Link` of the design system cannot be rendered by a server component */}
+          <LinkBase href="/guide" className={linkStyles({ className: 'self-start' })}>
+            <FormattedMessage id="home.guide" defaultMessage="Read the full guide" />
+          </LinkBase>
         </section>
 
         <PublicStatsBlock stats={stats} locale={locale} />
