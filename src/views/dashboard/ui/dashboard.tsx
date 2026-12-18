@@ -8,6 +8,8 @@ import { formatAmount, operationsPath } from '@/entities/operation'
 import { MonthSwitcher } from '@/features/switch-month'
 
 import { PendingContent, PendingRegion } from '@/shared/components/common/pending-region'
+import { PieIllustration } from '@/shared/components/common/illustrations'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Icon } from '@/shared/components/primitives/icon'
 import { Card } from '@/shared/components/ui/card'
 import { Empty, EmptyDescription, EmptyMedia } from '@/shared/components/ui/empty'
@@ -64,16 +66,16 @@ export const Dashboard = async ({ locale, month, dashboard, categories }: Dashbo
       icon: ArrowDownLeft,
       label: <FormattedMessage id="operations.income" defaultMessage="Income" />,
       value: amount(dashboard.income),
-      card: 'border-success-border bg-success',
-      chip: 'bg-green-100 text-success-foreground dark:bg-green-900 dark:text-green-200',
+      card: 'border-success-border bg-linear-to-br from-green-100 to-success dark:from-green-900',
+      chip: 'bg-green-300 text-white shadow-sm dark:bg-green-200 dark:text-green-500',
     },
     {
       key: 'expenses',
       icon: ArrowUpRight,
       label: <FormattedMessage id="operations.expenses" defaultMessage="Expenses" />,
       value: amount(dashboard.expenses),
-      card: 'border-red-100 bg-red-50 dark:border-red-900 dark:bg-red-950',
-      chip: 'bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-200',
+      card: 'border-red-100 bg-linear-to-br from-red-100 to-red-50 dark:border-red-900 dark:from-red-900 dark:to-red-950',
+      chip: 'bg-red-500 text-white shadow-sm dark:bg-red-200 dark:text-red-900',
     },
     {
       key: 'balance',
@@ -81,8 +83,8 @@ export const Dashboard = async ({ locale, month, dashboard, categories }: Dashbo
       label: <FormattedMessage id="dashboard.balance" defaultMessage="Free balance" />,
       value: signed(dashboard.balance),
       tone: balance > 0 ? 'text-success-foreground' : balance < 0 ? 'text-destructive' : undefined,
-      card: 'border-azure-200 bg-azure-50 dark:border-azure-900 dark:bg-azure-950',
-      chip: 'bg-azure-100 text-azure-800 dark:bg-azure-900 dark:text-azure-200',
+      card: 'border-azure-200 bg-linear-to-br from-azure-100 to-azure-50 dark:border-azure-900 dark:from-azure-900 dark:to-azure-950',
+      chip: 'bg-azure-600 text-white shadow-sm dark:bg-azure-300 dark:text-azure-950',
     },
   ]
 
@@ -120,9 +122,16 @@ export const Dashboard = async ({ locale, month, dashboard, categories }: Dashbo
   return (
     <section className="container-md flex flex-col gap-6 py-6 md:py-10">
       <PendingRegion>
-        <Text as="h1" variant="h4" weight="semibold">
-          <FormattedMessage id="dashboard.title" defaultMessage="Dashboard" />
-        </Text>
+        <PageBanner
+          title={<FormattedMessage id="dashboard.title" defaultMessage="Dashboard" />}
+          description={
+            <FormattedMessage
+              id="dashboard.subtitle"
+              defaultMessage="Income, expenses and what is left this month"
+            />
+          }
+          illustration={<PieIllustration className="h-auto w-full" />}
+        />
 
         <div className="flex flex-col sm:flex-row">
           <MonthSwitcher

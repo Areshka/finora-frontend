@@ -3,11 +3,12 @@ import { Plus, Tags } from 'lucide-react'
 import { FormattedMessage } from '@/shared/components/intl'
 import { type Category, getCategoryColor, getCategoryIcon } from '@/entities/category'
 
+import { TagsIllustration } from '@/shared/components/common/illustrations'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Icon } from '@/shared/components/primitives/icon'
 import { LinkBase } from '@/shared/components/primitives/link-base'
 import { Card } from '@/shared/components/ui/card'
 import { Empty, EmptyDescription, EmptyMedia } from '@/shared/components/ui/empty'
-import { Text } from '@/shared/components/ui/text'
 import { cn } from '@/shared/lib/utils'
 
 interface CategoriesProps {
@@ -18,19 +19,25 @@ interface CategoriesProps {
 /** The categories of the account as a grid; each leads to its own page. */
 export const Categories = ({ categories }: CategoriesProps) => (
   <section className="container-md flex flex-col gap-6 py-6 md:py-10">
-    <div className="flex flex-row flex-wrap items-center justify-between gap-4">
-      <Text as="h1" variant="h4" weight="semibold">
-        <FormattedMessage id="categories.title" defaultMessage="Categories" />
-      </Text>
-
-      <LinkBase
-        href={'/categories/new' as '/'}
-        className="flex h-11 flex-row items-center gap-2 rounded-theme-md bg-primary px-4 text-body5-semibold text-primary-foreground transition-opacity hover:opacity-90"
-      >
-        <Icon as={Plus} className="h-4 w-4" />
-        <FormattedMessage id="categories.addTitle" defaultMessage="Add category" />
-      </LinkBase>
-    </div>
+    <PageBanner
+      title={<FormattedMessage id="categories.title" defaultMessage="Categories" />}
+      description={
+        <FormattedMessage
+          id="categories.subtitle"
+          defaultMessage="Groups of spending: Finora uses them to suggest a category for each line"
+        />
+      }
+      illustration={<TagsIllustration className="h-auto w-full" />}
+      action={
+        <LinkBase
+          href={'/categories/new' as '/'}
+          className="flex h-11 flex-row items-center gap-2 rounded-theme-md bg-brand-highlight px-4 text-body5-semibold text-brand transition-opacity hover:opacity-90"
+        >
+          <Icon as={Plus} className="h-4 w-4" />
+          <FormattedMessage id="categories.addTitle" defaultMessage="Add category" />
+        </LinkBase>
+      }
+    />
 
     {categories.length ? (
       <Card className="p-1 sm:p-3">

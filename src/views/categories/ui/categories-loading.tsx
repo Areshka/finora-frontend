@@ -1,3 +1,6 @@
+import { TagsIllustration } from '@/shared/components/common/illustrations'
+import { FormattedMessage } from '@/shared/components/intl'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 /** The page while the server reads the categories. */
@@ -7,7 +10,17 @@ export const CategoriesLoading = () => (
     aria-busy="true"
     data-testid="categories-loading"
   >
-    <Skeleton className="h-11 w-40" />
+    <PageBanner
+      title={<FormattedMessage id="categories.title" defaultMessage="Categories" />}
+      description={
+        <FormattedMessage
+          id="categories.subtitle"
+          defaultMessage="Groups of spending: Finora uses them to suggest a category for each line"
+        />
+      }
+      illustration={<TagsIllustration className="h-auto w-full" />}
+      action={<Skeleton className="h-11 w-40 bg-brand-track" />}
+    />
     <ul className="grid grid-cols-4 gap-3 rounded-theme-lg border bg-card p-3 sm:grid-cols-5 md:grid-cols-6">
       {Array.from({ length: 12 }, (_, index) => (
         <li key={index} className="flex flex-col items-center gap-2 py-2">
