@@ -8,14 +8,15 @@ import { Text } from '@/shared/components/ui/text'
 import { getServerIntl } from '@/shared/services/intl/intl.server'
 import type { Locale } from '@/shared/services/intl/i18n.config'
 
+import { guideScreens, type GuideScreen } from '../config/screens'
 import { GuideCta } from './guide-cta'
 
 interface Section {
   id: string
   title: ReactNode
   body: ReactNode
-  /** The screen under the text: a file of `public/static/guide/<locale>` */
-  screen?: { name: string; alt: string }
+  /** The screen under the text, see `config/screens.ts` */
+  screen?: { name: GuideScreen; alt: string }
 }
 
 const Paragraph = ({ children }: { children: ReactNode }) => (
@@ -369,10 +370,8 @@ export const Guide = async ({ locale }: GuideProps) => {
               {body}
               {screen ? (
                 <Image
-                  src={`/static/guide/${locale}/${screen.name}.jpg`}
+                  src={guideScreens[locale][screen.name]}
                   alt={screen.alt}
-                  width={800}
-                  height={500}
                   className="h-auto w-full max-w-3xl rounded-theme-lg border shadow-sm"
                   sizes="(min-width: 1024px) 48rem, 100vw"
                 />
