@@ -2,6 +2,8 @@ import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useTransition } from 'react'
 
+import { dropRouterCache } from '@/entities/auth'
+
 import { VerifyEmailData } from '@/features/auth-customer/verify-email'
 
 export const useVerifyEmail = () => {
@@ -15,8 +17,10 @@ export const useVerifyEmail = () => {
       refreshToken: refreshToken ?? '',
     })
 
+    // The pages prefetched while the email was unconfirmed still redirect to this screen
+    await dropRouterCache()
+
     startTransition(() => {
-      router.refresh()
       router.push('/sign-up/success')
     })
   }

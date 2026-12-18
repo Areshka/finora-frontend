@@ -1,3 +1,4 @@
+export { dropRouterCache } from './lib/drop-router-cache'
 export { decodeToken, isExpiredToken } from './lib/utils'
 export {
   clearGoogleSignUp,
