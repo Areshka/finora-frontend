@@ -5,9 +5,10 @@ import type { StatementImport } from '@/entities/import'
 
 import { CancelImportButton } from '@/features/cancel-import'
 
+import { CoinsIllustration } from '@/shared/components/common/illustrations'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Icon } from '@/shared/components/primitives/icon'
 import { Empty, EmptyDescription, EmptyMedia } from '@/shared/components/ui/empty'
-import { Text } from '@/shared/components/ui/text'
 import type { Locale } from '@/shared/services/intl/i18n.config'
 import { getServerIntl } from '@/shared/services/intl/intl.server'
 
@@ -23,9 +24,16 @@ export const Imports = async ({ locale, imports }: ImportsProps) => {
 
   return (
     <section className="container-md flex flex-col gap-6 py-6 md:py-10">
-      <Text as="h1" variant="h4" weight="semibold">
-        <FormattedMessage id="imports.title" defaultMessage="Imports" />
-      </Text>
+      <PageBanner
+        title={<FormattedMessage id="imports.title" defaultMessage="Imports" />}
+        description={
+          <FormattedMessage
+            id="imports.subtitle"
+            defaultMessage="Every uploaded statement, with the option to cancel it"
+          />
+        }
+        illustration={<CoinsIllustration className="h-auto w-full" />}
+      />
 
       {imports.length ? (
         <ul className="flex flex-col divide-y overflow-hidden rounded-theme-lg border bg-card shadow-xs">

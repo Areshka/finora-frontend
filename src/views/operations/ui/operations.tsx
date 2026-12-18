@@ -16,12 +16,13 @@ import { ClearFilters, OperationFilters as Filters } from '@/features/filter-ope
 import { AddOperation, ManageOperationProvider, OperationMenu } from '@/features/manage-operation'
 import { MonthSwitcher } from '@/features/switch-month'
 
+import { CoinsIllustration } from '@/shared/components/common/illustrations'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { PendingContent, PendingRegion } from '@/shared/components/common/pending-region'
 import { Icon } from '@/shared/components/primitives/icon'
 import { Badge } from '@/shared/components/ui/badge'
 import { Card } from '@/shared/components/ui/card'
 import { Empty, EmptyDescription, EmptyMedia } from '@/shared/components/ui/empty'
-import { Text } from '@/shared/components/ui/text'
 import { cn } from '@/shared/lib/utils'
 import { getServerIntl } from '@/shared/services/intl/intl.server'
 import type { Locale } from '@/shared/services/intl/i18n.config'
@@ -72,13 +73,17 @@ export const Operations = async ({
     <section className="container-md flex flex-col gap-6 py-6 md:py-10">
       <ManageOperationProvider categories={categories} month={month}>
         <PendingRegion>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <Text as="h1" variant="h4" weight="semibold">
-              <FormattedMessage id="operations.title" defaultMessage="Operations" />
-            </Text>
-
-            <AddOperation />
-          </div>
+          <PageBanner
+            title={<FormattedMessage id="operations.title" defaultMessage="Operations" />}
+            description={
+              <FormattedMessage
+                id="operations.subtitle"
+                defaultMessage="Everything you earned and spent in the month, with search and filters"
+              />
+            }
+            illustration={<CoinsIllustration className="h-auto w-full" />}
+            action={<AddOperation />}
+          />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <MonthSwitcher
@@ -98,7 +103,7 @@ export const Operations = async ({
                 key: 'income',
                 icon: ArrowDownLeft,
                 chip: 'border-success-border bg-green-100 text-success-foreground',
-                card: 'border-success-border bg-success',
+                card: 'border-success-border bg-linear-to-br from-green-100 to-success dark:from-green-900',
                 label: <FormattedMessage id="operations.income" defaultMessage="Income" />,
                 total: operations.totals.income,
               },
@@ -106,7 +111,7 @@ export const Operations = async ({
                 key: 'expenses',
                 icon: ArrowUpRight,
                 chip: 'border-red-100 bg-red-100 text-red-600 dark:border-red-900 dark:bg-red-900 dark:text-red-200',
-                card: 'border-red-100 bg-red-50 dark:border-red-900 dark:bg-red-950',
+                card: 'border-red-100 bg-linear-to-br from-red-100 to-red-50 dark:border-red-900 dark:from-red-900 dark:to-red-950',
                 label: <FormattedMessage id="operations.expenses" defaultMessage="Expenses" />,
                 total: operations.totals.expenses,
               },

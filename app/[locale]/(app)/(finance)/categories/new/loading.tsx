@@ -1,3 +1,5 @@
 import { CategoryFormLoading } from '@/views/category-form'
 
-export default CategoryFormLoading
+const Loading = () => <CategoryFormLoading isNew />
+
+export default Loading
