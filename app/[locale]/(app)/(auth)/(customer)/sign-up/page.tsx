@@ -1,27 +1,26 @@
-import { Metadata } from 'next'
+import { defineMessage } from '@formatjs/intl'
+
+import { connection } from 'next/server'
 
 import { SignUp } from '@/views/auth/sign-up'
 
-const title = 'Sign Up'
-const description = 'Sign up to your account.'
-const pageUrl = '/sign-up'
+import { isGoogleConfigured } from '@/shared/env'
+import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: pageUrl,
-  },
-  openGraph: {
-    locale: 'en_EN',
-    type: 'website',
-    title: `${title} - Finora`,
-    description,
-    url: pageUrl,
-    siteName: 'Finora',
-  },
+export const generateMetadata = createPageMetadata({
+  url: '/sign-up',
+  title: defineMessage({ id: 'meta.signUp.title', defaultMessage: 'Sign Up' }),
+  description: defineMessage({
+    id: 'meta.signUp.description',
+    defaultMessage: 'Create your Finora account.',
+  }),
+})
+
+const Page = async () => {
+  // Whether Google is configured is read when the page is asked for, not when it is built
+  await connection()
+
+  return <SignUp isGoogleEnabled={isGoogleConfigured()} />
 }
-
-const Page = () => <SignUp />
 
 export default Page

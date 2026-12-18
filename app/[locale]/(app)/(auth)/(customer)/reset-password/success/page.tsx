@@ -1,27 +1,22 @@
-import { Metadata } from 'next'
+import { defineMessage } from '@formatjs/intl'
 
 import { ResetPasswordSuccessful } from '@/views/auth/reset-password-successful'
 
-const title = 'Password Reset Successful'
-const description = `Your password has been successfully reset. You can now log in with your new password and continue enjoying our services.`
-const pageUrl = '/reset-password/success'
+import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: pageUrl,
-  },
-  openGraph: {
-    locale: 'en_EN',
-    type: 'website',
-    title: `${title} - Finora`,
-    description,
-    url: pageUrl,
-    siteName: 'Finora',
-  },
-}
+export const generateMetadata = createPageMetadata({
+  url: '/reset-password/success',
+  isHiddenFromSearch: true,
+  title: defineMessage({
+    id: 'meta.resetPasswordSuccess.title',
+    defaultMessage: 'Password Changed',
+  }),
+  description: defineMessage({
+    id: 'meta.resetPasswordSuccess.description',
+    defaultMessage: 'Sign in with your new password.',
+  }),
+})
 
-const Page = () => <ResetPasswordSuccessful />
+const ResetPasswordSuccessPage = () => <ResetPasswordSuccessful />
 
-export default Page
+export default ResetPasswordSuccessPage

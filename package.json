@@ -23,7 +23,7 @@
     "translations:compile": "formatjs compile src/application/locales/temp.json --out-file src/application/locales/defaultMessages.json && rm src/application/locales/temp.json",
     "translations:manage": "node scripts/translations-manager.cjs --lang en,uk --path ./src/application/locales --new-translations newTranslations",
     "translations": "pnpm run translations:extract && pnpm run translations:compile && pnpm run translations:manage",
-    "generate:api-types": "npx openapi-typescript ../api/swagger/v1/swagger.yaml -o ./src/shared/services/api/api-types.ts"
+    "generate:api-types": "npx openapi-typescript ../finora-backend/openapi.json -o ./src/shared/services/api/api-types.ts"
   },
   "dependencies": {
     "@formatjs/intl": "^6.2.1",
@@ -68,7 +68,6 @@
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.23",
     "input-otp": "^1.5.0",
-    "jsonwebtoken": "^9.0.3",
     "jwt-decode": "^4.0.0",
     "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.90.0",
@@ -84,6 +83,7 @@
     "react": "19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "19.3.1",
+    "react-dropzone": "^20.2.3",
     "react-hook-form": "^7.93.0",
     "react-intl": "^12.2.3",
     "react-phone-number-input": "^3.4.18",
@@ -109,7 +109,6 @@
     "@tanstack/query-core": "^5.108.7",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.20.8",
     "@types/nprogress": "^0.2.3",
     "@types/react": "~19.3.3",

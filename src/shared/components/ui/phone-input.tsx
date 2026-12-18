@@ -1,22 +1,24 @@
-import { CheckIcon, ChevronsUpDown, Phone } from 'lucide-react'
+import { ChevronsUpDown } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import * as React from 'react'
+import { useIntl } from 'react-intl'
 import * as RPNInput from 'react-phone-number-input'
-import flags from 'react-phone-number-input/flags'
+import enLabels from 'react-phone-number-input/locale/en.json'
+import ukLabels from 'react-phone-number-input/locale/ua.json'
 
 import { cn } from '@/shared/lib/utils'
 
 import { Icon } from '@/shared/components/primitives/icon'
 import { Button } from './button'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from './command'
 import { Input, InputProps } from './input'
+import { PhoneFlag } from './phone-flag'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+
+// The list with its search is loaded only once somebody opens it
+const CountryList = dynamic(
+  () => import('./phone-country-list').then((module) => module.PhoneCountryList),
+  { ssr: false },
+)
 
 type PhoneInputProps = Omit<React.ComponentProps<'input'>, 'onChange' | 'value' | 'ref' | 'size'> &
   Omit<RPNInput.Props<typeof RPNInput.default>, 'onChange'> & {
@@ -39,11 +41,15 @@ const PhoneInput = ({
 }: PhoneInputProps & {
   ref?: React.Ref<React.ComponentRef<typeof RPNInput.default>>
 }) => {
+  const { locale } = useIntl()
+
   return (
     <RPNInput.default
       ref={ref}
+      // The library calls Ukrainian `ua`
+      labels={locale === 'uk' ? ukLabels : enLabels}
       className={cn('flex', className)}
-      flagComponent={FlagComponent}
+      flagComponent={PhoneFlag}
       countrySelectComponent={(props) => (
         <CountrySelect
           isDisabled={disabled}
@@ -119,6 +125,7 @@ const CountrySelect = ({
   isHideSelectCountry,
   testID,
 }: CountrySelectProps) => {
+  const intl = useIntl()
   const triggerClassName = cn(
     size === 'sm' ? 'h-10' : 'h-12',
     'flex gap-1 rounded-e-none rounded-s-theme-lg px-3 border-r-0 focus:z-10',
@@ -135,7 +142,7 @@ const CountrySelect = ({
         )}
         aria-hidden="true"
       >
-        <FlagComponent country={selectedCountry} countryName={selectedCountry} />
+        <PhoneFlag country={selectedCountry} countryName={selectedCountry} />
       </div>
     )
   }
@@ -147,10 +154,16 @@ const CountrySelect = ({
           type="button"
           variant="outline"
           className={triggerClassName}
+          // The button shows only a flag or an icon
+          aria-label={intl.formatMessage(
+            { id: 'phoneInput.country', defaultMessage: 'Country code: {country}' },
+            // With no country chosen the list's own name for that is used
+            { country: countryList.find(({ value }) => value === selectedCountry)?.label },
+          )}
           disabled={isDisabled}
           data-testid={testID ? `${testID}-country` : undefined}
         >
-          <FlagComponent country={selectedCountry} countryName={selectedCountry} />
+          <PhoneFlag country={selectedCountry} countryName={selectedCountry} />
           <Icon
             as={ChevronsUpDown}
             className={cn('-me-2 size-4 opacity-50', isDisabled ? 'hidden' : 'opacity-100')}
@@ -158,69 +171,14 @@ const CountrySelect = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[300px] p-0">
-        <Command>
-          <CommandInput
-            placeholder="Search country..."
-            data-testid={testID ? `${testID}-country-search` : undefined}
-          />
-          <CommandList className="max-h-60 md:max-h-72">
-            <CommandEmpty>No country found.</CommandEmpty>
-            <CommandGroup className="max-h-none overflow-visible">
-              {countryList.map(({ value, label }) =>
-                value ? (
-                  <CountrySelectOption
-                    key={value}
-                    country={value}
-                    countryName={label}
-                    selectedCountry={selectedCountry}
-                    onChange={onChange}
-                    testID={testID ? `${testID}-country-${value}` : undefined}
-                  />
-                ) : null,
-              )}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+        <CountryList
+          selectedCountry={selectedCountry}
+          countryList={countryList}
+          onChange={onChange}
+          testID={testID}
+        />
       </PopoverContent>
     </Popover>
-  )
-}
-
-interface CountrySelectOptionProps extends RPNInput.FlagProps {
-  selectedCountry: RPNInput.Country
-  onChange: (country: RPNInput.Country) => void
-  testID?: string
-}
-
-const CountrySelectOption = ({
-  country,
-  countryName,
-  selectedCountry,
-  onChange,
-  testID,
-}: CountrySelectOptionProps) => {
-  return (
-    <CommandItem className="gap-2" onSelect={() => onChange(country)} data-testid={testID}>
-      <FlagComponent country={country} countryName={countryName} />
-      <span className="flex-1 text-sm">{countryName}</span>
-      <span className="text-foreground/50 text-sm">{`+${RPNInput.getCountryCallingCode(
-        country,
-      )}`}</span>
-      <Icon
-        as={CheckIcon}
-        className={`ms-auto size-4 ${country === selectedCountry ? 'opacity-100' : 'opacity-0'}`}
-      />
-    </CommandItem>
-  )
-}
-
-const FlagComponent = ({ country, countryName }: RPNInput.FlagProps) => {
-  const Flag = flags[country]
-
-  return (
-    <span className="flex h-4 w-6 overflow-hidden rounded-xs">
-      {Flag ? <Flag title={countryName} /> : <Icon as={Phone} size={16} aria-hidden="true" />}
-    </span>
   )
 }
 

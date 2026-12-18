@@ -1,7 +1,6 @@
 'use client'
 
 import { useIntl } from 'react-intl'
-import { Suspense } from 'react'
 
 import { ResetPasswordForm } from '@/features/auth/reset-password'
 
@@ -9,15 +8,9 @@ import { Text } from '@/shared/components/ui/text'
 
 import { useResetPassword } from '../model/use-reset-password'
 
-// useSearchParams lives here so only this subtree opts out of static rendering
-const ResetPasswordFormWithHandlers = () => {
-  const { handleSuccess } = useResetPassword()
-
-  return <ResetPasswordForm onSuccess={handleSuccess} />
-}
-
 export const ResetPassword = () => {
   const intl = useIntl()
+  const { handleSuccess } = useResetPassword()
 
   return (
     <div className="flex flex-col gap-8">
@@ -34,9 +27,7 @@ export const ResetPassword = () => {
         </Text>
       </div>
 
-      <Suspense>
-        <ResetPasswordFormWithHandlers />
-      </Suspense>
+      <ResetPasswordForm onSuccess={handleSuccess} />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Route } from 'next'
 import Link from 'next/link'
 import { ReactNode } from 'react'
+import { useIntl } from 'react-intl'
 
 import {
   Pagination,
@@ -13,6 +14,7 @@ import {
   PaginationLink,
 } from '@/shared/components/ui/pagination'
 
+import { FormattedMessage } from '@/shared/components/intl'
 import { Icon } from '@/shared/components/primitives/icon'
 import { Button } from '../ui/button'
 
@@ -29,6 +31,8 @@ export const PaginationController = ({
   createUrl,
   onChangePage,
 }: BasePaginationProps) => {
+  const intl = useIntl()
+
   if (totalPages <= 1) return null
 
   const renderPaginationLink = (
@@ -47,6 +51,7 @@ export const PaginationController = ({
           isDisabled={isDisabled}
           asChild
           size={isNavigation ? 'md' : 'icon'}
+          className={isNavigation ? undefined : 'h-11 w-11'}
           onClick={(e) => {
             if (onChangePage) {
               e.preventDefault()
@@ -69,12 +74,13 @@ export const PaginationController = ({
       <Button
         variant={isActive ? 'outline' : 'ghost'}
         disabled={isDisabled}
+        aria-current={isActive ? 'page' : undefined}
         size={isNavigation ? 'md' : 'icon'}
         onClick={(e) => {
           e?.preventDefault()
           onChangePage?.(pageNumber)
         }}
-        className={isNavigation ? 'flex items-center gap-1' : undefined}
+        className={isNavigation ? 'flex items-center gap-1' : 'h-11 w-11'}
       >
         {children}
       </Button>
@@ -132,14 +138,18 @@ export const PaginationController = ({
   }
 
   return (
-    <Pagination>
+    <Pagination
+      aria-label={intl.formatMessage({ id: 'pagination.label', defaultMessage: 'Pages' })}
+    >
       <PaginationContent className="flex-wrap justify-center">
         <PaginationItem>
           {renderPaginationLink(
             page - 1,
             <>
               <Icon as={ChevronLeft} className="h-4 w-4" />
-              <span>Previous</span>
+              <span className="max-sm:sr-only">
+                <FormattedMessage id="pagination.previous" defaultMessage="Previous" />
+              </span>
             </>,
             true,
           )}
@@ -151,7 +161,9 @@ export const PaginationController = ({
           {renderPaginationLink(
             page + 1,
             <>
-              <span>Next</span>
+              <span className="max-sm:sr-only">
+                <FormattedMessage id="pagination.next" defaultMessage="Next" />
+              </span>
               <Icon as={ChevronRight} className="h-4 w-4" />
             </>,
             true,

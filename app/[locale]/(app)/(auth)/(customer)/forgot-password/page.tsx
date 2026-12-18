@@ -1,28 +1,19 @@
-import { Metadata } from 'next'
+import { defineMessage } from '@formatjs/intl'
 
 import { ForgotPassword } from '@/views/auth/forgot-password'
 
-const title = 'Forgot Password'
-const description =
-  'Reset your forgotten password easily. Follow our simple and secure password recovery process to regain access to your account.'
-const pageUrl = '/forgot-password'
+import { createPageMetadata } from '@/shared/services/intl/page-metadata'
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: pageUrl,
-  },
-  openGraph: {
-    locale: 'en_EN',
-    type: 'website',
-    title: `${title} - Finora`,
-    description,
-    url: pageUrl,
-    siteName: 'Finora',
-  },
-}
+export const generateMetadata = createPageMetadata({
+  url: '/forgot-password',
+  isHiddenFromSearch: true,
+  title: defineMessage({ id: 'meta.forgotPassword.title', defaultMessage: 'Forgot Password' }),
+  description: defineMessage({
+    id: 'meta.forgotPassword.description',
+    defaultMessage: 'Get a code by email to set a new password.',
+  }),
+})
 
-const Page = () => <ForgotPassword />
+const ForgotPasswordPage = () => <ForgotPassword />
 
-export default Page
+export default ForgotPasswordPage

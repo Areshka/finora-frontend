@@ -57,58 +57,68 @@ Follow the formatjs pattern for message IDs:
 
 ## Component Integration
 
-### Using Translations in Components
+### Which one to use
 
-```typescript
+- **Default: `FormattedMessage`**, for any text that is rendered as content (inside JSX).
+- **`useIntl().formatMessage`** only where a component cannot be rendered: props that take a string (`placeholder`, `title`, `alt`, a button's `label`), accessibility attributes (`aria-label`, `aria-description`), text passed to a function (toasts, `document.title`, validation messages), and anywhere else a plain string is required.
+- Always give a `defaultMessage` with the `id`, so extraction (`pnpm translations`) picks the message up.
+- Import `FormattedMessage` from `@/shared/components/intl` (a client re-export), never straight from `react-intl`.
+
+### Content: `FormattedMessage`
+
+```tsx
+import { FormattedMessage } from '@/shared/components/intl'
+
+const Component = () => (
+  <Text>
+    <FormattedMessage id="common.save" defaultMessage="Save" />
+  </Text>
+)
+```
+
+### Translation with Variables
+
+```tsx
+const Component = ({ userName, itemCount }) => (
+  <Text>
+    <FormattedMessage
+      id="user.welcome"
+      defaultMessage="Welcome, {name}! You have {count, plural, one {# item} other {# items}}"
+      values={{ name: userName, count: itemCount }}
+    />
+  </Text>
+)
+```
+
+### Rich Text Formatting
+
+```tsx
+const Component = () => (
+  <Text>
+    <FormattedMessage
+      id="auth.terms"
+      defaultMessage="I accept the <terms>terms</terms>"
+      values={{
+        terms: (chunks) => <span className="underline">{chunks}</span>,
+      }}
+    />
+  </Text>
+)
+```
+
+### Props, accessibility and plain strings: `useIntl`
+
+```tsx
 import { useIntl } from 'react-intl'
 
 const Component = () => {
   const intl = useIntl()
 
   return (
-    <Text>
-      {intl.formatMessage({ id: 'common.save' })}
-    </Text>
-  )
-}
-```
-
-### Translation with Variables
-
-```typescript
-const Component = ({ userName, itemCount }) => {
-  const intl = useIntl()
-
-  return (
-    <Text>
-      {intl.formatMessage(
-        { id: 'user.welcome' },
-        { name: userName, count: itemCount }
-      )}
-    </Text>
-  )
-}
-```
-
-### Rich Text Formatting
-
-```typescript
-const Component = () => {
-  const intl = useIntl()
-
-  return (
-    <Text>
-      {intl.formatMessage(
-        { id: 'auth.terms' },
-        {
-          terms: (chunks) => (
-            <Text style={{ textDecorationLine: 'underline' }}>
-              {chunks}
-            </Text>
-          ),
-        }
-      )}
-    </Text>
+    <Input
+      placeholder={intl.formatMessage({ id: 'search.placeholder', defaultMessage: 'Search' })}
+      aria-label={intl.formatMessage({ id: 'search.label', defaultMessage: 'Search operations' })}
+    />
   )
 }
 ```

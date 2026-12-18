@@ -4,24 +4,37 @@ import { usePathname } from 'next/navigation'
 
 import { Link, LinkProps } from '@/shared/components/ui/link'
 import { cn } from '@/shared/lib/utils'
+import { delocalizePath } from '@/shared/services/intl/localize-path'
 
-interface NavLinkProps extends Omit<LinkProps, 'href'> {
+type NavLinkProps = Omit<LinkProps, 'href'> & {
   href: LinkProps['href']
   isExact?: boolean
+  /** Added while the link points at the page on screen; the link also gets `aria-current="page"` */
+  activeClassName?: string
 }
 
-export const NavLink = ({ children, isExact, className, ...props }: NavLinkProps) => {
-  const pathname = usePathname()
+export const NavLink = ({
+  children,
+  isExact,
+  className,
+  activeClassName = 'text-foreground focus:text-foreground',
+  ...props
+}: NavLinkProps) => {
+  const pathname = delocalizePath(usePathname())
   const hrefString = typeof props.href === 'string' ? props.href : (props.href.pathname ?? '')
-  const isActive = isExact ? pathname === hrefString : pathname.startsWith(hrefString)
+  // A whole path segment has to match: "/import" is not the page "/imports"
+  const isActive = isExact
+    ? pathname === hrefString
+    : pathname === hrefString || pathname.startsWith(`${hrefString.replace(/\/$/, '')}/`)
 
-  const combinedClassName = cn(className, isActive ? 'text-foreground focus:text-foreground' : '')
+  const combinedClassName = cn(className, isActive ? activeClassName : '')
+  const ariaCurrent = isActive ? 'page' : undefined
 
   const { variant, weight, ...restProps } = props
 
   if ('asChild' in props && props.asChild) {
     return (
-      <Link {...restProps} asChild={true} className={combinedClassName}>
+      <Link {...restProps} asChild={true} className={combinedClassName} ariaCurrent={ariaCurrent}>
         {children}
       </Link>
     )
@@ -34,6 +47,7 @@ export const NavLink = ({ children, isExact, className, ...props }: NavLinkProps
       variant={variant}
       weight={weight}
       className={combinedClassName}
+      ariaCurrent={ariaCurrent}
     >
       {children}
     </Link>

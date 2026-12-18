@@ -1,1 +1,1 @@
-export { SignIn } from './ui/sign-in'
+export { SignIn, type SignInProps } from './ui/sign-in'

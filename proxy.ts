@@ -3,7 +3,6 @@ import { i18nRouter } from 'next-i18n-router'
 import { NextResponse } from 'next/server'
 
 import { i18nConfig } from '@/shared/services/intl/i18n.config'
-import { isExpiredToken } from '@/entities/auth/lib/utils'
 
 const delocalizePathname = (pathname: string): string => {
   const { locales } = i18nConfig
@@ -31,7 +30,15 @@ const getLocaleFromPath = (path: string): string => {
   return ''
 }
 
-const PROTECTED_PAGES = ['/account', '/sign-up/verify-email']
+const PROTECTED_PAGES = [
+  '/account',
+  '/dashboard',
+  '/sign-up/verify-email',
+  '/import',
+  '/imports',
+  '/operations',
+  '/categories',
+]
 
 const AUTHENTICATION_PAGES = [
   '/sign-in',
@@ -74,20 +81,16 @@ export default withAuth(
     const { accessTokenData, error } = token ?? {}
     const isAuthenticated = !!accessTokenData && !error
 
+    // Open to everyone, but an unconfirmed person only gets the confirmation
     if (normalizePath === '/') {
-      return i18nRouterResponse
+      if (!isAuthenticated || accessTokenData.confirmed) return i18nRouterResponse
+
+      return redirect(req.url, '/sign-up/verify-email')
     }
 
-    if (isProtectedPage(normalizePath)) {
-      const isSessionExpired = isAuthenticated && isExpiredToken(accessTokenData.exp)
-
-      if (isSessionExpired) {
-        return redirect(req.url, '/session-is-over')
-      }
-
-      if (!isAuthenticated) {
-        return redirect(req.url, '/sign-in')
-      }
+    // An expired access token is not a reason to leave: the page renews it
+    if (isProtectedPage(normalizePath) && !isAuthenticated) {
+      return redirect(req.url, '/sign-in')
     }
 
     if (
@@ -101,11 +104,11 @@ export default withAuth(
       }
 
       if (isAuthenticationPage(normalizePath) && !normalizePath.startsWith('/sign-up')) {
-        return redirect(req.url, '/')
+        return redirect(req.url, '/dashboard')
       }
 
       if (normalizePath === '/sign-up') {
-        return redirect(req.url, '/')
+        return redirect(req.url, '/dashboard')
       }
     }
 
@@ -115,5 +118,7 @@ export default withAuth(
 )
 // only applies this middleware to files in the app directory
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|static|manifest.webmanifest).*)'],
+  matcher: [
+    '/((?!api|_next/static|_next/image|favicon.ico|static|manifest.webmanifest|robots.txt|sitemap.xml|common/).*)',
+  ],
 }

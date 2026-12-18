@@ -1,199 +1,85 @@
-import { ApiError } from '@/shared/services/api'
+import { client, type ApiType } from '@/shared/services/api'
 
-import { users } from './mock-data'
-import { generateTokens, verifyToken } from './mock-jwt'
+type SignInEndpoint = ApiType<'/api/v1/auth/sign-in', 'post'>
+type SignUpEndpoint = ApiType<'/api/v1/auth/sign-up', 'post'>
+type GoogleSignUpEndpoint = ApiType<'/api/v1/auth/google/sign-up', 'post'>
+type VerifyEmailEndpoint = ApiType<'/api/v1/auth/verify-email', 'post'>
+type ForgotPasswordEndpoint = ApiType<'/api/v1/auth/forgot-password', 'post'>
+type VerifyResetCodeEndpoint = ApiType<'/api/v1/auth/forgot-password/verify', 'post'>
+type ResetPasswordEndpoint = ApiType<'/api/v1/auth/reset-password', 'post'>
 
 export interface LoginApi {
-  body: { email: string; password: string }
-  headers?: any
+  body: NonNullable<SignInEndpoint['Body']>
 }
 export interface CreateAccountApi {
-  body: { email: string; password: string; phoneNumber: string; confirmPassword: string }
-  headers?: any
+  body: NonNullable<SignUpEndpoint['Body']>
+}
+export interface CreateGoogleAccountApi {
+  body: NonNullable<GoogleSignUpEndpoint['Body']>
 }
 export interface VerifyEmailApi {
-  headers: { Authorization?: string }
-  body: { code: string }
+  headers: Record<string, string | undefined>
+  body: NonNullable<VerifyEmailEndpoint['Body']>
 }
 export interface ResendVerificationCodeApi {
-  headers?: any
+  headers: Record<string, string | undefined>
 }
 export interface ForgotPasswordApi {
-  body: { email: string }
-  headers?: any
+  body: NonNullable<ForgotPasswordEndpoint['Body']>
 }
 export interface VerifyResetCodeApi {
-  body: { email: string; code: string }
-  headers?: any
+  body: NonNullable<VerifyResetCodeEndpoint['Body']>
 }
 export interface ResetPasswordApi {
-  body: { email: string; newPassword: string; confirmPassword: string; token: string }
-  headers?: any
-}
-export interface RefreshTokenApi {
-  body: { refreshToken: string }
+  body: NonNullable<ResetPasswordEndpoint['Body']>
 }
 
-export const login = async (params: LoginApi) => {
-  console.log('login:', params.body)
+// The client middleware throws `ApiError` for every failed response
+const requireData = <TData>(data: TData | undefined): TData => {
+  if (!data) throw new Error('The API returned an empty response')
 
-  const user = users.find(
-    (u) => u.email === params.body.email.toLocaleLowerCase() && u.password === params.body.password,
-  )
-
-  if (!user) {
-    throw new ApiError({ error: 'Invalid email or password' })
-  }
-
-  const tokens = await generateTokens(user)
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+  return data
 }
 
-export const createAccount = async (params: CreateAccountApi) => {
-  console.log('createAccount:', params.body)
+export const login = async ({ body }: LoginApi) => {
+  const { data } = await client.POST('/api/v1/auth/sign-in', { body })
 
-  const existingUser = users.find((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (existingUser) {
-    throw new ApiError({ error: 'User already exists' })
-  }
-
-  const newUser = {
-    id: String(users.length + 1),
-    email: params.body.email,
-    password: params.body.password,
-    confirmed: false,
-    type: 'user' as const,
-  }
-
-  users.push(newUser)
-  const tokens = await generateTokens(newUser)
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+  return requireData(data)
 }
 
-export const verifyEmail = async (params: VerifyEmailApi) => {
-  console.log('verifyEmail:', params.body)
+export const createAccount = async ({ body }: CreateAccountApi) => {
+  const { data } = await client.POST('/api/v1/auth/sign-up', { body })
 
-  const token = params.headers?.Authorization?.replace('Bearer ', '')
-
-  if (!token) {
-    throw new ApiError({ error: 'No token provided' })
-  }
-
-  if (params.body.code !== '123456') {
-    throw new ApiError({ error: 'Invalid verification code' })
-  }
-
-  const decoded = await verifyToken(token)
-  const userIndex = users.findIndex((u) => u.id === decoded.id)
-
-  if (!users[userIndex]) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  users[userIndex] = { ...users[userIndex], confirmed: true }
-
-  const tokens = await generateTokens(users[userIndex])
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+  return requireData(data)
 }
 
-export const resendVerificationCode = (params: ResendVerificationCodeApi) => {
-  console.log('resendVerificationCode:', params)
+export const createGoogleAccount = async ({ body }: CreateGoogleAccountApi) => {
+  const { data } = await client.POST('/api/v1/auth/google/sign-up', { body })
 
-  return Promise.resolve()
+  return requireData(data)
 }
 
-export const forgotPassword = (params: ForgotPasswordApi) => {
-  console.log('forgotPassword:', params.body)
+export const verifyEmail = async ({ body, headers }: VerifyEmailApi) => {
+  const { data } = await client.POST('/api/v1/auth/verify-email', { body, headers })
 
-  const user = users.find((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (!user) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  return Promise.resolve()
+  return requireData(data)
 }
 
-export const resetPasswordVerify = (params: VerifyResetCodeApi) => {
-  console.log('resetPasswordVerify:', params.body)
-
-  const user = users.find((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (!user) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  if (params.body.code !== '123456') {
-    // Using the same verification code as in email verification
-    throw new ApiError({ error: 'Invalid reset code' })
-  }
-
-  return Promise.resolve({
-    token: 'RESET_PASSWORD_TOKEN',
-  })
+export const resendVerificationCode = async ({ headers }: ResendVerificationCodeApi) => {
+  await client.POST('/api/v1/auth/resend-verification-code', { headers })
 }
 
-export const resetPassword = async (params: ResetPasswordApi) => {
-  console.log('resetPassword:', params.body)
-
-  const userIndex = users.findIndex((u) => u.email === params.body.email.toLocaleLowerCase())
-
-  if (userIndex === -1) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  if (params.body.newPassword !== params.body.confirmPassword) {
-    throw new ApiError({ error: 'Passwords do not match' })
-  }
-
-  if (params.body.token !== 'RESET_PASSWORD_TOKEN') {
-    throw new ApiError({ error: 'Invalid token' })
-  }
-
-  // Update user's password
-  users[userIndex] = {
-    id: users[userIndex]?.id ?? '',
-    email: users[userIndex]?.email ?? '',
-    password: params.body.newPassword,
-    confirmed: users[userIndex]?.confirmed ?? false,
-    type: users[userIndex]?.type ?? 'user',
-  }
-
-  const tokens = await generateTokens(users[userIndex])
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+/** Answers the same whether or not the email has an account. */
+export const forgotPassword = async ({ body }: ForgotPasswordApi) => {
+  await client.POST('/api/v1/auth/forgot-password', { body })
 }
 
-export const refreshToken = async (params: RefreshTokenApi) => {
-  console.log('refreshToken:', params.body)
+export const resetPasswordVerify = async ({ body }: VerifyResetCodeApi) => {
+  const { data } = await client.POST('/api/v1/auth/forgot-password/verify', { body })
 
-  const decoded = await verifyToken(params.body.refreshToken)
-  const user = users.find((u) => u.id === decoded.id)
+  return requireData(data)
+}
 
-  if (!user) {
-    throw new ApiError({ error: 'User not found' })
-  }
-
-  const tokens = await generateTokens(user)
-
-  return Promise.resolve({
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  })
+export const resetPassword = async ({ body }: ResetPasswordApi) => {
+  await client.POST('/api/v1/auth/reset-password', { body })
 }

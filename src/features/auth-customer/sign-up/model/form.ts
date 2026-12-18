@@ -16,13 +16,14 @@ export const SignUpFormSchema = z
       error: (issue) =>
         issue.input === undefined ? 'Required' : 'Please enter a valid email address',
     }),
+    // Optional: an empty field is sent as no phone at all
     phoneNumber: z
-      .string({ error: 'Required' })
-      .min(1, 'Required')
-      .regex(/^\+[1-9]\d{1,14}$/, {
+      .string()
+      .refine((value) => !value || /^\+[1-9]\d{1,14}$/.test(value), {
         error: 'Please enter a valid phone number',
+        abort: true,
       })
-      .refine(isValidPhoneNumber, { error: 'Invalid phone number' }),
+      .refine((value) => !value || isValidPhoneNumber(value), { error: 'Invalid phone number' }),
     password: z.string().max(50).superRefine(validatePassword),
     confirmPassword: z.string().min(1, 'Required'),
     terms: z
@@ -49,9 +50,11 @@ const mapFormValuesToRequestBody = (values: SignUpFormValues): CreateAccountApi[
 
   return {
     email,
-    phoneNumber,
+    phoneNumber: phoneNumber || undefined,
     password,
     confirmPassword,
+    // The schema accepts the form only with the box checked
+    terms: true,
   }
 }
 

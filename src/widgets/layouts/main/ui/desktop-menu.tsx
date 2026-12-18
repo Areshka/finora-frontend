@@ -1,46 +1,66 @@
 'use client'
 
-import { useIntl } from 'react-intl'
-import { LogOut } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
+import { FormattedMessage } from '@/shared/components/intl'
+import { Icon } from '@/shared/components/primitives/icon'
 import { Button } from '@/shared/components/ui/button'
-import { Link } from '@/shared/components/ui/link'
-import { Separator } from '@/shared/components/ui/separator'
+import { Text } from '@/shared/components/ui/text'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { LogoutButton } from '@/shared/components/common/logout-button'
 import { NavLink } from '@/shared/components/common/nav-link'
 
+import { accountItem } from '../lib/nav-item'
+
 export const DesktopMenu = () => {
-  const intl = useIntl()
   const session = useSession()
   const isAuthenticated = session.status === 'authenticated'
   const isLoading = session.status === 'loading'
 
-  if (isLoading) return <Skeleton className="h-4 w-[65px]" />
+  if (isLoading) return <Skeleton className="h-10 w-40 rounded-full" />
 
   return (
-    <div className="flex gap-4">
+    <div className="flex flex-row items-center gap-2">
       {isAuthenticated ? (
-        <div className="flex gap-2 items-center">
-          <NavLink href="/account/my-account">
-            {intl.formatMessage({ id: 'account.title', defaultMessage: 'My Account' })}
+        <>
+          <NavLink
+            href="/account/my-account"
+            asChild
+            color="foreground"
+            className={accountItem(
+              'h-10 rounded-full border border-border ps-1 pe-1 hover:border-input hover:bg-outline-hover lg:pe-4',
+            )}
+            activeClassName="border-transparent bg-accent hover:bg-accent"
+          >
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Icon as={User} className="h-4 w-4" aria-hidden="true" />
+            </span>
+            {/* Between md and lg the five links leave room for the icons only */}
+            <Text as="span" variant="body4" weight="medium" className="sr-only lg:not-sr-only">
+              <FormattedMessage id="account.title" defaultMessage="My Account" />
+            </Text>
           </NavLink>
-          <Separator orientation="vertical" color="text-black" />
-          <LogoutButton className="w-auto">
-            <LogOut />
-          </LogoutButton>
-        </div>
-      ) : (
-        <div className="flex flex-col md:flex-row md:items-center gap-4">
-          <Link href="/sign-in" variant="body5" weight="medium">
-            {intl.formatMessage({ id: 'auth.signIn', defaultMessage: 'Sign in' })}
-          </Link>
 
-          <Button asLink href="/sign-up" size="sm" className="text-body5-medium">
-            {intl.formatMessage({ id: 'auth.signUp', defaultMessage: 'Sign up' })}
+          <LogoutButton className="h-10 w-auto rounded-full px-3 hover:bg-error focus-visible:ring-destructive">
+            <span className="inline-flex flex-row items-center gap-2 text-red-700 dark:text-red-400">
+              <Icon as={LogOut} className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden lg:inline">
+                <FormattedMessage id="auth.logout" defaultMessage="Log out" />
+              </span>
+            </span>
+          </LogoutButton>
+        </>
+      ) : (
+        <>
+          <Button asLink href="/sign-in" variant="ghost" size="sm">
+            <FormattedMessage id="auth.signIn" defaultMessage="Sign in" />
           </Button>
-        </div>
+
+          <Button asLink href="/sign-up" size="sm">
+            <FormattedMessage id="auth.signUp" defaultMessage="Sign up" />
+          </Button>
+        </>
       )}
     </div>
   )

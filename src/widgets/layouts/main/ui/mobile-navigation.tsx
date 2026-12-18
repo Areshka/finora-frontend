@@ -1,10 +1,15 @@
 'use client'
 
+import { useSession } from 'next-auth/react'
 import { useIntl } from 'react-intl'
-import { Link } from '@/shared/components/ui/link'
+
+import { FormattedMessage } from '@/shared/components/intl'
+import { Icon } from '@/shared/components/primitives/icon'
+import { NavLink } from '@/shared/components/common/nav-link'
 import { Text } from '@/shared/components/ui/text'
 
 import { mainLinks } from '../config/navigation'
+import { navItem, navItemActive } from '../lib/nav-item'
 
 interface NavigationProps {
   onClose: () => void
@@ -12,30 +17,32 @@ interface NavigationProps {
 
 export const MobileNavigation = ({ onClose }: NavigationProps) => {
   const intl = useIntl()
+  const { status } = useSession()
+
+  if (status !== 'authenticated') return null
 
   return (
-    <nav className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <Text variant="body2" weight="medium">
-          {intl.formatMessage({ id: 'nav.menu', defaultMessage: 'Menu' })}
-        </Text>
-
-        {mainLinks.map(({ href, label, prefetch }) => {
-          return (
-            <Link
-              key={href}
-              href={href}
-              prefetch={prefetch}
-              variant="body3"
-              weight="medium"
-              className="flex items-center gap-3 text-foreground"
-              onClick={onClose}
-            >
-              {intl.formatMessage(label)}
-            </Link>
-          )
-        })}
-      </div>
+    <nav
+      aria-label={intl.formatMessage({ id: 'nav.menu', defaultMessage: 'Menu' })}
+      className="flex flex-col gap-1"
+    >
+      {mainLinks.map(({ href, label, icon, prefetch }) => (
+        <NavLink
+          key={href}
+          href={href}
+          prefetch={prefetch}
+          asChild
+          color="foreground"
+          className={navItem('min-h-11 py-2')}
+          activeClassName={navItemActive}
+          onClick={onClose}
+        >
+          <Icon as={icon} className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <Text as="span" variant="body3" weight="medium">
+            <FormattedMessage {...label} />
+          </Text>
+        </NavLink>
+      ))}
     </nav>
   )
 }

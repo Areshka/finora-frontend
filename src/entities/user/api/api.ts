@@ -1,127 +1,48 @@
-import { ApiError } from '@/shared/services/api'
+import { type ApiEndpointType, client, setAuthorization } from '@/shared/services/api/api'
 
-export const mockUser = {
-  id: '1',
-  email: 'user1@example.com',
-  firstName: null,
-  lastName: null,
-  phoneNumber: '+1234567890',
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-  avatar: null,
-  type: 'user' as const,
+export type UserApi = ApiEndpointType<'/api/v1/users/me', 'get'>
+export type User = NonNullable<UserApi['Data']>['data']
+
+export type UpdateUserApi = ApiEndpointType<'/api/v1/users/me', 'patch'>
+/** A partial update: a missing field stays, `null` or an empty phone clears it. */
+export type UpdateUserBody = NonNullable<UpdateUserApi['Body']>
+
+export type ChangePasswordApi = ApiEndpointType<'/api/v1/users/me/password', 'put'>
+export type ChangePasswordBody = NonNullable<ChangePasswordApi['Body']>
+
+export const getUser = async (accessToken: string) => {
+  const response = await client.GET('/api/v1/users/me', {
+    headers: setAuthorization(accessToken),
+  })
+
+  // The middleware throws on a failed request, so a missing body is a broken one
+  if (!response.data) throw new Error('Empty response')
+
+  return response.data.data
 }
 
-export interface GetUserApi {
-  headers: { Authorization?: string }
-  response: {
-    data: {
-      id: string
-      email: string
-      firstName: string | null
-      lastName: string | null
-      phoneNumber: string
-      createdAt: unknown
-      updatedAt: unknown
-      avatar: string | null
-      type: 'user' | 'vendor'
-    }
-  }
-}
-export type UserModel = GetUserApi['response']['data']
+export const updateUser = async (accessToken: string, body: UpdateUserBody) => {
+  const response = await client.PATCH('/api/v1/users/me', {
+    headers: setAuthorization(accessToken),
+    body,
+  })
 
-export interface UpdateUserApi {
-  headers: { Authorization?: string }
-  body: {
-    firstName?: string | null
-    lastName?: string | null
-    phoneNumber?: string
-    avatar?: string | null
-  }
-  response: {
-    data: UserModel
-  }
+  if (!response.data) throw new Error('Empty response')
+
+  return response.data.data
 }
 
-export interface ChangePasswordApi {
-  headers: { Authorization?: string }
-  body: {
-    currentPassword: string
-    newPassword: string
-    confirmPassword: string
-  }
-  response: {
-    success: boolean
-    timestamp: string
-  }
-}
-
-export interface DeleteAccountApi {
-  headers: { Authorization?: string }
-  response: {
-    success: boolean
-    timestamp: string
-  }
-}
-
-export const getUserData = async (params: Pick<GetUserApi, 'headers'>) => {
-  const token = params.headers?.Authorization?.replace('Bearer ', '')
-
-  if (!token) {
-    throw new ApiError({ error: 'No token provided' })
-  }
-
-  return new Promise<GetUserApi['response']>((resolve) => {
-    setTimeout(() => {
-      resolve({ data: mockUser })
-    }, 2000)
+export const changePassword = async (accessToken: string, body: ChangePasswordBody) => {
+  await client.PUT('/api/v1/users/me/password', {
+    headers: setAuthorization(accessToken),
+    body,
   })
 }
 
-export const updateUser = async (params: Pick<UpdateUserApi, 'headers' | 'body'>) => {
-  const token = params.headers?.Authorization?.replace('Bearer ', '')
-
-  if (!token) {
-    throw new ApiError({ error: 'No token provided' })
-  }
-
-  return new Promise<UpdateUserApi['response']>((resolve) => {
-    setTimeout(() => {
-      resolve({ data: { ...mockUser, ...params.body } })
-    }, 2000)
-  })
-}
-
-export const changePassword = async (params: Pick<ChangePasswordApi, 'headers' | 'body'>) => {
-  const token = params.headers?.Authorization?.replace('Bearer ', '')
-
-  if (!token) {
-    throw new ApiError({ error: 'No token provided' })
-  }
-
-  return new Promise<ChangePasswordApi['response']>((resolve) => {
-    setTimeout(() => {
-      resolve({
-        success: true,
-        timestamp: new Date().toISOString(),
-      })
-    }, 2000)
-  })
-}
-
-export const deleteAccount = async (params: Pick<DeleteAccountApi, 'headers'>) => {
-  const token = params.headers?.Authorization?.replace('Bearer ', '')
-
-  if (!token) {
-    throw new ApiError({ error: 'No token provided' })
-  }
-
-  return new Promise<DeleteAccountApi['response']>((resolve) => {
-    setTimeout(() => {
-      resolve({
-        success: true,
-        timestamp: new Date().toISOString(),
-      })
-    }, 2000)
+/** The password is needed when the account has one. The body is sent even when empty: the API marks it required. */
+export const deleteAccount = async (accessToken: string, currentPassword?: string) => {
+  await client.DELETE('/api/v1/users/me', {
+    headers: setAuthorization(accessToken),
+    body: currentPassword ? { currentPassword } : {},
   })
 }

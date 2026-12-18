@@ -1,17 +1,18 @@
 import { ReactNode } from 'react'
 
-import { Logo } from '@/shared/components/common/logo'
+import { AuthAside } from './auth-aside'
+import { AuthBrand } from './auth-brand'
 
 export const AuthLayout = ({ children }: { children: ReactNode }) => {
   return (
-    <section className="flex flex-col h-full flex-1 overflow-x-hidden py-10">
-      <div className="container-xl flex flex-col justify-start items-center gap-8">
-        <Logo />
+    <section className="grid flex-1 lg:grid-cols-2">
+      <AuthAside />
 
-        <div className="w-full max-w-[600px] bg-card rounded-2xl shadow-lg p-5 sm:p-10">
-          {children}
-        </div>
-      </div>
+      <main className="flex min-w-0 flex-col items-center px-4 py-8 sm:px-8">
+        <AuthBrand className="text-primary lg:hidden" />
+
+        <div className="my-auto w-full max-w-[480px] py-8">{children}</div>
+      </main>
     </section>
   )
 }

@@ -10,11 +10,13 @@ import { getDirection, getServerIntl } from '@/shared/services/intl/intl.server'
 
 import { Toaster } from '@/shared/components/ui/toaster'
 import { env } from '@/shared/env'
+import { GooglePopupReturn } from '@/features/auth-customer/google-sign-in'
 import { RefreshSession } from '@/features/refresh-session'
 
 import '../../globals.css'
+import { Metadata } from 'next'
 
-export const metadata = {
+export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
   title: 'Finora',
   description: 'Personal finance management',
@@ -58,6 +60,7 @@ const RootLayout = async ({ children, params }: RootLayoutProps) => {
           <NextAuthProvider>
             <ReactQueryProvider>
               <RefreshSession />
+              <GooglePopupReturn />
               <ThemeProvider>{children}</ThemeProvider>
               <Toaster />
             </ReactQueryProvider>

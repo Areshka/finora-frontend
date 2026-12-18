@@ -35,7 +35,7 @@ export const ForgotPasswordVerifyCode = () => {
           {intl.formatMessage({
             id: 'auth.reset.codeSent',
             defaultMessage:
-              "We've sent a password reset code to your email. Please enter the code below to proceed. If you didn't receive the email, check your spam folder or request a new code.",
+              "If an account uses this email, we've sent it a password reset code. Please enter the code below to proceed. If you didn't receive the email, check your spam folder or request a new code.",
           })}
         </Text>
       </div>

@@ -67,13 +67,19 @@ export const setAuthorization = (accessToken: string) =>
       }
     : {}
 
-const createApiClient = () => {
-  const baseUrl = env.APP_URL
+const createPlainClient = () => {
+  const baseUrl = env.API_URL
   const client = createClient<paths>({
     baseUrl,
     querySerializer,
     fetch: (request) => fetch(request),
   })
+
+  return client
+}
+
+const createApiClient = () => {
+  const client = createPlainClient()
 
   client.use(middleware)
 
@@ -81,3 +87,6 @@ const createApiClient = () => {
 }
 
 export const client = createApiClient()
+
+/** Without the 401 sign-out: for the calls with which NextAuth itself manages a session. */
+export const sessionClient = createPlainClient()

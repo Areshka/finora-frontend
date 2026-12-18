@@ -67,7 +67,7 @@ src/shared/components/
 ├── common/       # composed / product-facing building blocks (logo, search input, nav link, …)
 ├── primitives/   # unstyled platform primitives (Box, ButtonBase, TextBase, Slot, …)
 ├── stories/      # Storybook stories
-└── intl.tsx      # react-intl FormattedMessage re-export for shared components
+└── intl.tsx      # FormattedMessage re-export (default for text in JSX; `useIntl` only for props, a11y attributes and plain strings)
 ```
 
 There is no barrel `components/index.ts`. Import by deep path, e.g. `@/shared/components/ui/button`.
@@ -223,8 +223,17 @@ import { AuthForm } from '@/features/auth-form/ui/auth-form'
 
 ### Next.js App Router Integration
 
+#### Server and client components
+
+- Components are server components by default. Add `'use client'` only where it is needed (state, effects, event handlers, browser APIs, hooks such as `useIntl`, `useSession`, `useRouter`).
+- Push `'use client'` as low in the tree as possible: put it on the smallest leaf that needs it (a button, a control, a form), not on a page, a view or a layout. A view that only lays out data and renders children stays on the server and passes data down as props.
+- When one small part of a component needs the client, split it into a separate client component and keep the rest on the server, rather than marking the whole file.
+- A client component can render server components only when they are passed to it as `children` / props, not imported inside it.
+- `FormattedMessage` from `@/shared/components/intl` is already a client re-export, so server components may use it for text without turning client themselves.
+
 - Pages in `app/` folder should re-export from `views/` layer
 - Only use Views layer and above in Next.js pages
+- Read data on the server: an `async` `page.tsx` takes `params` / `searchParams`, gets the session and the data, and passes them to the view as props (see `app/[locale]/(app)/account/my-account/page.tsx`). Do not use `useQuery` for reading what a page needs on first render; `useMutation` stays for writes.
 - Handle route parameters properly:
 
 ```tsx

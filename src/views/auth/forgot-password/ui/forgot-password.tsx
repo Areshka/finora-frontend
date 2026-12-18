@@ -21,7 +21,7 @@ export const ForgotPassword = () => {
           {intl.formatMessage({
             id: 'auth.reset.description',
             defaultMessage:
-              "Enter the email address you used to create your account and we'll send you a link to reset your password.",
+              "Enter the email address you used to create your account and we'll send you a code to reset your password.",
           })}
         </Text>
       </div>

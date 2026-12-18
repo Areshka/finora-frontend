@@ -10,7 +10,6 @@ export const useForgotPassword = () => {
       body: { email },
     })
 
-    router.refresh()
     router.push(`/forgot-password/verify-code?email=${encodeURIComponent(email)}`)
   }
 
