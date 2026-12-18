@@ -82,7 +82,7 @@ export default withAuth(
     const isAuthenticated = !!accessTokenData && !error
 
     // Open to everyone, but an unconfirmed person only gets the confirmation
-    if (normalizePath === '/') {
+    if (normalizePath === '/' || normalizePath === '/guide') {
       if (!isAuthenticated || accessTokenData.confirmed) return i18nRouterResponse
 
       return redirect(req.url, '/sign-up/verify-email')
