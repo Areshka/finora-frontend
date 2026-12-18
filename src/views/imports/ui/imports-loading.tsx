@@ -1,3 +1,6 @@
+import { CoinsIllustration } from '@/shared/components/common/illustrations'
+import { FormattedMessage } from '@/shared/components/intl'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 /** The page while the server reads the imports. */
@@ -7,7 +10,16 @@ export const ImportsLoading = () => (
     aria-busy="true"
     data-testid="imports-loading"
   >
-    <Skeleton className="h-9 w-40" />
+    <PageBanner
+      title={<FormattedMessage id="imports.title" defaultMessage="Imports" />}
+      description={
+        <FormattedMessage
+          id="imports.subtitle"
+          defaultMessage="Every uploaded statement, with the option to cancel it"
+        />
+      }
+      illustration={<CoinsIllustration className="h-auto w-full" />}
+    />
     <ul className="flex flex-col divide-y overflow-hidden rounded-theme-lg border bg-card">
       {Array.from({ length: 4 }, (_, index) => (
         <li key={index} className="flex flex-row items-center justify-between gap-3 p-4">

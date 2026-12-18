@@ -1,3 +1,6 @@
+import { CoinsIllustration } from '@/shared/components/common/illustrations'
+import { FormattedMessage } from '@/shared/components/intl'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 /** The page while the server reads the first month; it has the shape of the page itself. */
@@ -7,10 +10,17 @@ export const OperationsLoading = () => (
     aria-busy="true"
     data-testid="operations-loading"
   >
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <Skeleton className="h-9 w-40" />
-      <Skeleton className="h-11 w-full sm:w-44" />
-    </div>
+    <PageBanner
+      title={<FormattedMessage id="operations.title" defaultMessage="Operations" />}
+      description={
+        <FormattedMessage
+          id="operations.subtitle"
+          defaultMessage="Everything you earned and spent in the month, with search and filters"
+        />
+      }
+      illustration={<CoinsIllustration className="h-auto w-full" />}
+      action={<Skeleton className="h-11 w-44 bg-brand-track" />}
+    />
     <Skeleton className="h-15 w-full sm:w-72" />
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Skeleton className="h-[78px]" />

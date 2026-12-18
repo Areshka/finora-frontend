@@ -5,10 +5,11 @@ import type { Category } from '@/entities/category'
 
 import { CategoryForm, DeleteCategoryButton } from '@/features/manage-category'
 
+import { TagsIllustration } from '@/shared/components/common/illustrations'
+import { PageBanner } from '@/shared/components/common/page-banner'
 import { Icon } from '@/shared/components/primitives/icon'
 import { LinkBase } from '@/shared/components/primitives/link-base'
 import { Card } from '@/shared/components/ui/card'
-import { Text } from '@/shared/components/ui/text'
 
 interface CategoryFormPageProps {
   /** The category being changed; without it a new one is added. */
@@ -27,13 +28,16 @@ export const CategoryFormPage = ({ category, categories }: CategoryFormPageProps
       <FormattedMessage id="categories.back" defaultMessage="Back to categories" />
     </LinkBase>
 
-    <Text as="h1" variant="h4" weight="semibold">
-      {category ? (
-        <FormattedMessage id="categories.editTitle" defaultMessage="Edit category" />
-      ) : (
-        <FormattedMessage id="categories.addTitle" defaultMessage="Add category" />
-      )}
-    </Text>
+    <PageBanner
+      title={
+        category ? (
+          <FormattedMessage id="categories.editTitle" defaultMessage="Edit category" />
+        ) : (
+          <FormattedMessage id="categories.addTitle" defaultMessage="Add category" />
+        )
+      }
+      illustration={<TagsIllustration className="h-auto w-full" />}
+    />
 
     <Card className="p-4">
       <CategoryForm category={category} />
