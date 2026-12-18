@@ -4,7 +4,7 @@ import { env } from '@/shared/env'
 import { locales } from '@/shared/services/intl/i18n.config'
 import { languageAlternates, localizedPath } from '@/shared/services/intl/localized-url'
 
-const PUBLIC_PATHS = ['/', '/terms-and-conditions']
+const PUBLIC_PATHS = ['/', '/guide', '/terms-and-conditions']
 
 const sitemap = (): MetadataRoute.Sitemap =>
   PUBLIC_PATHS.flatMap((path) =>

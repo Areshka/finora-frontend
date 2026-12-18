@@ -26,6 +26,14 @@ export const Footer = () => {
               <FormattedMessage id="footer.legal" defaultMessage="Legal" />
             </Text>
             <LinkBase
+              href="/guide"
+              className="min-h-11 items-center justify-start rounded-theme-md text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:min-h-8"
+            >
+              <Text as="span" variant="body5" weight="medium">
+                <FormattedMessage id="footer.guide" defaultMessage="Guide" />
+              </Text>
+            </LinkBase>
+            <LinkBase
               href="/terms-and-conditions"
               className="min-h-11 items-center justify-start rounded-theme-md text-muted-foreground transition-colors hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:min-h-8"
             >

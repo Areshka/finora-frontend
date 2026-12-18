@@ -8,7 +8,7 @@ import { Icon } from '@/shared/components/primitives/icon'
 import { NavLink } from '@/shared/components/common/nav-link'
 import { Text } from '@/shared/components/ui/text'
 
-import { mainLinks } from '../config/navigation'
+import { guideLink, mainLinks } from '../config/navigation'
 import { navItem, navItemActive } from '../lib/nav-item'
 
 interface NavigationProps {
@@ -19,14 +19,14 @@ export const MobileNavigation = ({ onClose }: NavigationProps) => {
   const intl = useIntl()
   const { status } = useSession()
 
-  if (status !== 'authenticated') return null
+  const links = status === 'authenticated' ? [...mainLinks, guideLink] : [guideLink]
 
   return (
     <nav
       aria-label={intl.formatMessage({ id: 'nav.menu', defaultMessage: 'Menu' })}
       className="flex flex-col gap-1"
     >
-      {mainLinks.map(({ href, label, icon, prefetch }) => (
+      {links.map(({ href, label, icon, prefetch }) => (
         <NavLink
           key={href}
           href={href}
