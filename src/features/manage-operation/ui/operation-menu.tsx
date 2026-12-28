@@ -7,6 +7,7 @@ import { useIntl } from 'react-intl'
 import { FormattedMessage } from '@/shared/components/intl'
 import type { Operation } from '@/entities/operation'
 
+import { DialogError } from '@/shared/components/common/dialog-error'
 import { Icon } from '@/shared/components/primitives/icon'
 import {
   AlertDialog,
@@ -32,7 +33,7 @@ import { LazyOperationFormDialog } from './lazy-operation-form-dialog'
 type Mode = 'edit' | 'delete' | null
 
 const DeleteOperation = ({ id, onClose }: { id: string; onClose: () => void }) => {
-  const { remove, isPending } = useDeleteOperation(id, onClose)
+  const { remove, isPending, failure } = useDeleteOperation(id, onClose)
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && !isPending && onClose()}>
@@ -48,6 +49,14 @@ const DeleteOperation = ({ id, onClose }: { id: string; onClose: () => void }) =
             />
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {failure ? (
+          <DialogError reason={failure}>
+            <FormattedMessage
+              id="common.deleteFailed"
+              defaultMessage="Could not delete. Try again"
+            />
+          </DialogError>
+        ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>
             <FormattedMessage id="common.cancel" defaultMessage="Cancel" />

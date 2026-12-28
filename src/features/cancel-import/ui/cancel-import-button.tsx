@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { FormattedMessage } from '@/shared/components/intl'
 
+import { DialogError } from '@/shared/components/common/dialog-error'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -28,7 +29,7 @@ const CancelImportDialog = ({
   operations,
   onClose,
 }: CancelImportButtonProps & { onClose: () => void }) => {
-  const { cancel, isPending } = useCancelImport(id, onClose)
+  const { cancel, isPending, failure } = useCancelImport(id, onClose)
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && !isPending && onClose()}>
@@ -45,6 +46,14 @@ const CancelImportDialog = ({
             />
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {failure ? (
+          <DialogError reason={failure}>
+            <FormattedMessage
+              id="imports.cancelFailed"
+              defaultMessage="Could not cancel the import. Try again"
+            />
+          </DialogError>
+        ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>
             <FormattedMessage id="imports.keep" defaultMessage="Keep the import" />

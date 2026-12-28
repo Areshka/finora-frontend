@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getFailureReason } from '../error/get-failure-reason'
+
+import { ApiError } from './error'
 import { middleware } from './middleware'
 
 const { signOut } = vi.hoisted(() => ({ signOut: vi.fn() }))
@@ -43,5 +46,48 @@ describe('401 from the API', () => {
     await refused()
 
     expect(signOut).not.toHaveBeenCalled()
+  })
+})
+
+describe('a refused request', () => {
+  /** What the client throws for this response of the API. */
+  const failed = async (status: number, body: string): Promise<unknown> => {
+    const request = { headers: new Headers() }
+    const response = new Response(body, { status })
+
+    try {
+      return await middleware.onResponse!({ request, response } as never)
+    } catch (error) {
+      return error
+    }
+  }
+
+  it.each([404, 422, 429, 500])('keeps the status %i', async (status) => {
+    const error = await failed(status, JSON.stringify({ error: 'Any text' }))
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({ status, error: 'Any text', operations: undefined })
+  })
+
+  it('keeps the number of operations of a category', async () => {
+    const error = await failed(409, JSON.stringify({ error: 'Any text', operations: 3 }))
+
+    expect(error).toMatchObject({ status: 409, error: 'Any text', operations: 3 })
+  })
+
+  it('keeps the messages of the fields', async () => {
+    const errors = { moveTo: ['Any text'] }
+
+    expect(await failed(422, JSON.stringify({ errors }))).toMatchObject({
+      status: 422,
+      error: { errors },
+    })
+  })
+
+  it('takes a response that is not JSON for a failure', async () => {
+    const error = await failed(500, '<html></html>')
+
+    expect(error).not.toBeInstanceOf(ApiError)
+    expect(getFailureReason(error)).toBe('failure')
   })
 })

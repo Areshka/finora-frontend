@@ -4,7 +4,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-import { confirm, newEmail, register } from '../helpers/auth'
+import { confirm, newEmail, readSession, register } from '../helpers/auth'
 import { type Row, statementFile } from '../helpers/statement'
 
 const SHOP: Row = {
@@ -128,6 +128,152 @@ const pickMonth = async (
 
   if (choice.year) await choose(english ? 'Year' : 'Рік', choice.year)
   if (choice.month) await choose(english ? 'Month' : 'Місяць', choice.month)
+}
+
+/** The texts of a deletion that did not happen, in both languages. */
+const DELETION = {
+  uk: {
+    path: '',
+    failed: 'Не вдалося видалити. Спробуйте ще раз',
+    cancelFailed: 'Не вдалося скасувати імпорт. Спробуйте ще раз',
+    tooMany: 'Забагато запитів. Зачекайте трохи й спробуйте ще раз',
+    operationGone: 'Цю операцію вже видалено',
+    categoryGone: 'Цю категорію вже видалено',
+    importGone: 'Цей імпорт уже скасовано, або його операції видалено',
+    moveToGone: 'Обрану категорію вже видалено. Нічого не змінено: виберіть іншу',
+    willMove: '1 операція перейде до категорії',
+    nowhere: 'Спершу додайте іншу категорію',
+    delete: 'Видалити',
+    deleteCategory: 'Видалити категорію',
+    move: 'Перенести й видалити',
+    choose: 'Виберіть категорію',
+    addCategory: 'Додати категорію',
+    save: 'Зберегти операції',
+    cancel: 'Скасувати',
+    cancelImport: 'Скасувати імпорт',
+  },
+  en: {
+    path: '/en',
+    failed: 'Could not delete. Try again',
+    cancelFailed: 'Could not cancel the import. Try again',
+    tooMany: 'You sent too many requests. Please wait a while then try again',
+    operationGone: 'This operation is already deleted',
+    categoryGone: 'This category is already deleted',
+    importGone: 'This import is already cancelled, or its operations are deleted',
+    moveToGone:
+      'The category you chose is already deleted. Nothing has changed: choose another one',
+    willMove: '1 operation will move to the category',
+    nowhere: 'Add another category first',
+    delete: 'Delete',
+    deleteCategory: 'Delete category',
+    move: 'Move and delete',
+    choose: 'Choose a category',
+    addCategory: 'Add category',
+    save: 'Save operations',
+    cancel: 'Cancel',
+    cancelImport: 'Cancel the import',
+  },
+} as const
+
+type Language = keyof typeof DELETION
+
+const alertDialog = (page: Page) => page.getByRole('alertdialog')
+
+/** The whole message is on the screen, and a Ukrainian one has no English word. */
+const isReadable = async (page: Page, message: Locator, language: Language) => {
+  // Polled: a toast slides in
+  await expect
+    .poll(async () => {
+      const box = await message.boundingBox()
+      return !!box && box.x >= 0 && box.x + box.width <= page.viewportSize()!.width
+    })
+    .toBe(true)
+  await fitsTheScreen(page)
+  if (language === 'uk') expect(await message.innerText()).not.toMatch(/[a-z]/i)
+}
+
+/** The record was already gone: the dialog is closed and a calm toast says so. */
+const saysGone = async (page: Page, text: string, language: Language) => {
+  const toast = page
+    .locator('section[aria-live="polite"] [data-sonner-toast]')
+    .filter({ hasText: text })
+
+  await expect(toast).toBeVisible()
+  await expect(toast.locator('.bg-info')).toBeVisible()
+  await expect(alertDialog(page)).toHaveCount(0)
+  await isReadable(page, toast, language)
+}
+
+const DELETIONS = /\/api\/v1\/(operations|imports|categories)\/[^/]+$/
+
+/** Tries the action of the open dialog in every way it can fail; the dialog stays for another try. */
+const failsEveryWay = async (page: Page, button: string, failed: string, language: Language) => {
+  const dialog = alertDialog(page)
+  const act = dialog.getByRole('button', { name: button, exact: true })
+  const says = async (text: string) => {
+    await expect(dialog.getByRole('alert')).toHaveText(text)
+    await isReadable(page, dialog, language)
+  }
+
+  for (const [status, contentType, body, text] of [
+    [500, 'application/json', '{"error":"Internal server error"}', failed],
+    [500, 'text/html', '<html>Bad gateway</html>', failed],
+    [429, 'application/json', '{"error":"Too many"}', DELETION[language].tooMany],
+  ] as const) {
+    await page.route(DELETIONS, (route) => route.fulfill({ status, contentType, body }))
+    await act.click()
+    await says(text)
+    await page.unroute(DELETIONS)
+  }
+
+  // The message goes as soon as another try starts
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route(DELETIONS, async (route) => {
+    await held
+    await route.abort()
+  })
+  await act.click()
+  await expect(dialog.getByRole('alert')).toHaveCount(0)
+  answer()
+  await says(failed)
+  await page.unroute(DELETIONS)
+
+  // Offline it fails at once, and nothing is sent by itself once the connection is back
+  let sent = 0
+  page.on('request', (request) => {
+    if (request.method() === 'DELETE') sent += 1
+  })
+  await page.context().setOffline(true)
+  await act.click()
+  await says(failed)
+  const before = sent
+  await page.context().setOffline(false)
+  await page.waitForTimeout(1_000)
+  expect(sent).toBe(before)
+  await expect(dialog).toBeVisible()
+}
+
+/** Deletes every category but this one; none of them may hold operations. */
+const keepOnlyCategory = async (page: Page, kept: string) => {
+  const { accessToken } = await readSession(page.context())
+  const api = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/categories`
+  const headers = { Authorization: `Bearer ${accessToken}` }
+  const { data } = (await (await page.request.get(api, { headers })).json()) as {
+    data: { id: string; name: string }[]
+  }
+
+  for (const { id, name } of data) {
+    if (name === kept) continue
+    expect((await page.request.delete(`${api}/${id}`, { headers })).ok()).toBe(true)
+  }
+}
+
+/** Opens the deletion dialog of a category from its page. */
+const openCategoryDeletion = async (page: Page, name: string, language: Language) => {
+  await page.goto(`${DELETION[language].path}/categories`)
+  await page.getByRole('main').getByRole('listitem').getByRole('link', { name }).click()
+  await page.getByRole('button', { name: DELETION[language].deleteCategory }).click()
 }
 
 for (const viewport of [null, { width: 360, height: 740 }]) {
@@ -661,6 +807,253 @@ for (const viewport of [null, { width: 360, height: 740 }]) {
       await expect(page).toHaveURL(/month=2025-03$/)
       await fitsTheScreen(page)
     })
+
+    for (const language of ['uk', 'en'] as const) {
+      const text = DELETION[language]
+      const isEnglish = language === 'en'
+
+      test(`explains why an operation is not deleted, ${language} (DEL-1, 9, 10)`, async ({
+        page,
+      }) => {
+        await signedIn(page, `gone-operation-${language}`)
+        await page.goto(`${text.path}/operations?month=2026-12`)
+        for (const description of ['Вигаданий кіоск', 'Вигадана крамниця']) {
+          await addOperation(
+            page,
+            { date: '2026-12-10', amount: '100', category: 'Продукти', description },
+            isEnglish,
+          )
+          await expect(row(page, description)).toHaveCount(1)
+        }
+
+        const other = await page.context().newPage()
+        await other.goto(`${text.path}/operations?month=2026-12`)
+
+        await menu(page, 'Вигаданий кіоск', text.delete)
+        await failsEveryWay(page, text.delete, text.failed, language)
+        // Another try works once the connection is back
+        await alertDialog(page).getByRole('button', { name: text.delete }).click()
+        await expect(row(page, 'Вигаданий кіоск')).toHaveCount(0)
+
+        await menu(page, 'Вигадана крамниця', text.delete)
+        await menu(other, 'Вигадана крамниця', text.delete)
+        await alertDialog(other).getByRole('button', { name: text.delete }).click()
+        await expect(row(other, 'Вигадана крамниця')).toHaveCount(0)
+
+        await alertDialog(page).getByRole('button', { name: text.delete }).click()
+        await saysGone(page, text.operationGone, language)
+        await expect(row(page, 'Вигадана крамниця')).toHaveCount(0)
+        await expect(page.locator('[data-testid="total-expenses"]:visible')).not.toContainText(
+          /[1-9]/,
+        )
+      })
+
+      test(`explains why an import is not cancelled, ${language} (DEL-3, 4, 9, 10)`, async ({
+        page,
+      }) => {
+        await signedIn(page, `gone-import-${language}`)
+        for (const statement of [SHOP, SALARY, CASH]) {
+          await page.goto(`${text.path}/import`)
+          await upload(page, [statement])
+          if (statement === CASH) {
+            await row(page, CASH.description).getByRole('combobox').click()
+            await page.getByRole('option', { name: 'Накопичення' }).click()
+          }
+          await page.getByRole('button', { name: text.save }).click()
+          await expect(page).toHaveURL(/month=2026-11$/)
+        }
+
+        await page.goto(`${text.path}/imports`)
+        const imports = page.getByRole('main').getByRole('listitem')
+        await expect(imports).toHaveCount(3)
+        const open = () =>
+          imports.first().getByRole('button', { name: text.cancel, exact: true }).click()
+        const confirmIt = () =>
+          alertDialog(page).getByRole('button', { name: text.cancelImport, exact: true }).click()
+
+        await open()
+        await failsEveryWay(page, text.cancelImport, text.cancelFailed, language)
+        await confirmIt()
+        await expect(imports).toHaveCount(2)
+
+        // Cancelled in another tab
+        const other = await page.context().newPage()
+        await other.goto(`${text.path}/imports`)
+        await other.getByRole('main').getByRole('button', { name: text.cancel }).first().click()
+        await alertDialog(other).getByRole('button', { name: text.cancelImport }).click()
+        await expect(other.getByRole('main').getByRole('listitem')).toHaveCount(1)
+        await open()
+        await confirmIt()
+        await saysGone(page, text.importGone, language)
+        await expect(imports).toHaveCount(1)
+
+        // The same message is expected again, so the first one has to go
+        await expect(page.getByText(text.importGone)).toHaveCount(0)
+
+        // Its only operation is deleted on its own, while the list is open
+        await other.goto(`${text.path}/operations?month=2026-11`)
+        await menu(other, SHOP.description, text.delete)
+        await alertDialog(other).getByRole('button', { name: text.delete }).click()
+        await expect(row(other, SHOP.description)).toHaveCount(0)
+        await open()
+        await confirmIt()
+        await expect(imports).toHaveCount(0)
+        await saysGone(page, text.importGone, language)
+      })
+
+      test(`explains why a category is not deleted, ${language} (DEL-2, 5 - 10)`, async ({
+        page,
+      }) => {
+        test.setTimeout(120_000)
+        await signedIn(page, `gone-category-${language}`)
+        await page.goto(`${text.path}/categories`)
+        const list = page.getByRole('main').getByRole('listitem')
+        for (const name of [
+          'Вигадана порожня',
+          'Вигадана проста',
+          'Вигадана перша',
+          'Вигадана повна',
+          'Вигадана запасна',
+        ]) {
+          await addCategory(page, name, isEnglish)
+          await expect(list.filter({ hasText: name })).toHaveCount(1)
+        }
+
+        const dialog = alertDialog(page)
+        const other = await page.context().newPage()
+        const deleteElsewhere = async (name: string) => {
+          await openCategoryDeletion(other, name, language)
+          await alertDialog(other).getByRole('button', { name: text.delete }).click()
+          await expect(other).toHaveURL(/\/categories$/)
+          await expect(
+            other.getByRole('main').getByRole('listitem').filter({ hasText: name }),
+          ).toHaveCount(0)
+        }
+        const choose = async (name: string) => {
+          await dialog.getByRole('combobox').click()
+          await page.getByRole('option', { name }).click()
+        }
+
+        // Already deleted in another tab
+        await openCategoryDeletion(page, 'Вигадана порожня', language)
+        await deleteElsewhere('Вигадана порожня')
+        await dialog.getByRole('button', { name: text.delete, exact: true }).click()
+        await saysGone(page, text.categoryGone, language)
+        await expect(page).toHaveURL(/\/categories$/)
+        await expect(list.filter({ hasText: 'Вигадана порожня' })).toHaveCount(0)
+
+        // An empty one is deleted by another try after the failures
+        await openCategoryDeletion(page, 'Вигадана проста', language)
+        await failsEveryWay(page, text.delete, text.failed, language)
+        await dialog.getByRole('button', { name: text.delete, exact: true }).click()
+        await expect(page).toHaveURL(/\/categories$/)
+        await expect(list.filter({ hasText: 'Вигадана проста' })).toHaveCount(0)
+
+        // An operation is added while the dialog is open
+        await openCategoryDeletion(page, 'Вигадана перша', language)
+        await other.goto(`${text.path}/operations?month=2026-12`)
+        await addOperation(
+          other,
+          {
+            date: '2026-12-11',
+            amount: '10',
+            category: 'Вигадана перша',
+            description: 'Вигаданий товар',
+          },
+          isEnglish,
+        )
+        // The number comes from its own field, whatever the text of the error is
+        await page.route(DELETIONS, async (route) => {
+          const response = await route.fetch()
+          const body = (await response.json()) as Record<string, unknown>
+          await route.fulfill({ response, json: { ...body, error: 'Reworded 99' } })
+        })
+        await dialog.getByRole('button', { name: text.delete, exact: true }).click()
+        await expect(dialog.locator('[aria-live="polite"]')).toContainText(text.willMove)
+        await page.unroute(DELETIONS)
+        await expect(dialog.getByRole('alert')).toHaveCount(0)
+        await isReadable(page, dialog, language)
+
+        // A failure keeps the choice, and another try moves the operation without a new one
+        await choose('Вигадана повна')
+        await failsEveryWay(page, text.move, text.failed, language)
+        await expect(dialog.getByRole('combobox')).toHaveText('Вигадана повна')
+        await dialog.getByRole('button', { name: text.move }).click()
+        await expect(page).toHaveURL(/\/categories$/)
+        await expect(list.filter({ hasText: 'Вигадана перша' })).toHaveCount(0)
+        await other.reload()
+        await expect(row(other, 'Вигаданий товар')).toContainText('Вигадана повна')
+
+        // The category that took the operation asks for another one in its turn
+        await openCategoryDeletion(page, 'Вигадана повна', language)
+        await dialog.getByRole('button', { name: text.delete, exact: true }).click()
+        await expect(dialog).toContainText(text.willMove)
+        await choose('Вигадана запасна')
+
+        // The chosen category is deleted in another tab: nothing moves
+        await deleteElsewhere('Вигадана запасна')
+        await dialog.getByRole('button', { name: text.move }).click()
+        await expect(dialog.getByRole('alert')).toHaveText(text.moveToGone)
+        await expect(dialog.getByRole('combobox')).toHaveText(text.choose)
+        await expect(dialog.getByRole('button', { name: text.move })).toBeDisabled()
+        await isReadable(page, dialog, language)
+        await dialog.getByRole('combobox').click()
+        await expect(page.getByRole('option', { name: 'Продукти' })).toBeVisible()
+        await expect(page.getByRole('option', { name: 'Вигадана запасна' })).toHaveCount(0)
+        await page.getByRole('option', { name: 'Продукти' }).click()
+        await other.goto(`${text.path}/operations?month=2026-12`)
+        await expect(row(other, 'Вигаданий товар')).toContainText('Вигадана повна')
+
+        // Every other category is deleted too, so there is nowhere to move the operation
+        await keepOnlyCategory(page, 'Вигадана повна')
+        await dialog.getByRole('button', { name: text.move }).click()
+        await expect(dialog).toContainText(text.nowhere)
+        await expect(dialog.getByRole('combobox')).toHaveCount(0)
+        await expect(dialog.getByRole('alert')).toHaveCount(0)
+        await expect(dialog.getByRole('button')).toHaveCount(1)
+        await isReadable(page, dialog, language)
+
+        // The same from the start, and the link leads to a new category
+        await openCategoryDeletion(page, 'Вигадана повна', language)
+        await dialog.getByRole('button', { name: text.delete, exact: true }).click()
+        await expect(dialog).toContainText(text.nowhere)
+        await expect(dialog.getByRole('button')).toHaveCount(1)
+        await dialog.getByRole('link', { name: text.addCategory }).click()
+        await expect(page).toHaveURL(new RegExp(`${text.path}/categories/new$`))
+      })
+
+      test(`offers a category added in another tab, ${language} (DEL-5, 8)`, async ({ page }) => {
+        await signedIn(page, `added-category-${language}`)
+        await page.goto(`${text.path}/operations?month=2026-12`)
+        await addOperation(
+          page,
+          {
+            date: '2026-12-11',
+            amount: '10',
+            category: 'Продукти',
+            description: 'Вигаданий товар',
+          },
+          isEnglish,
+        )
+        await keepOnlyCategory(page, 'Продукти')
+        await openCategoryDeletion(page, 'Продукти', language)
+
+        const other = await page.context().newPage()
+        await other.goto(`${text.path}/categories`)
+        await addCategory(other, 'Вигадана нова', isEnglish)
+        await expect(
+          other.getByRole('main').getByRole('listitem').filter({ hasText: 'Вигадана нова' }),
+        ).toHaveCount(1)
+
+        const dialog = alertDialog(page)
+        await dialog.getByRole('button', { name: text.delete, exact: true }).click()
+        await dialog.getByRole('combobox').click()
+        await page.getByRole('option', { name: 'Вигадана нова' }).click()
+        await expect(dialog).toContainText(text.willMove)
+        await expect(dialog).not.toContainText(text.nowhere)
+        await expect(dialog.getByRole('button', { name: text.move })).toBeEnabled()
+      })
+    }
   })
 }
 

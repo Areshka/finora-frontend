@@ -66,7 +66,7 @@ export const middleware: Middleware = {
 
     // Handle known API errors
     if (isApiError(responseError)) {
-      throw new ApiError(responseError)
+      throw new ApiError(responseError, response.status)
     }
 
     // Throw unknown errors as-is
