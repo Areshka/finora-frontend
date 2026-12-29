@@ -7,12 +7,13 @@ import { expect, test } from '@playwright/test'
 
 import {
   confirm,
+  createAccount,
   expireAccessToken,
   hasSession,
   newEmail,
   PASSWORD,
   readSession,
-  register,
+  signedIn,
   signIn,
   signOut,
 } from '../helpers/auth'
@@ -32,9 +33,7 @@ test('signs in, and sign-out ends the session on the server (REQ-11, 16)', async
   page,
   context,
 }) => {
-  const email = newEmail('return')
-  await register(page, email)
-  await confirm(page, email)
+  const email = await signedIn(page, 'return')
   await signOut(page)
 
   await signIn(page, email.toUpperCase())
@@ -54,9 +53,7 @@ test('renews an expired access token without asking, and asks when it cannot (RE
   page,
   context,
 }) => {
-  const email = newEmail('renew')
-  await register(page, email)
-  await confirm(page, email)
+  await signedIn(page, 'renew')
 
   await expireAccessToken(context)
   await hasSession(page)
@@ -79,8 +76,7 @@ test('takes an unconfirmed person to email confirmation with a new code (D-1)', 
   context,
 }) => {
   const email = newEmail('pending')
-  await register(page, email)
-  await context.clearCookies()
+  await createAccount(email, { confirmed: false })
 
   await signIn(page, email)
 

@@ -3,7 +3,7 @@
  */
 import { expect, test } from '@playwright/test'
 
-import { confirm, headerActions, newEmail, register, signIn } from '../helpers/auth'
+import { createAccount, headerActions, newEmail, signIn } from '../helpers/auth'
 
 test('serves the whole page without scripts (HOME-1)', async ({ request }) => {
   const response = await request.get('/')
@@ -64,10 +64,8 @@ test('is open to a signed-in person, with a way to the dashboard (HOME-5, HOME-6
   context,
 }) => {
   const email = newEmail('home')
-  await register(page, email)
-  await confirm(page, email)
+  await createAccount(email)
 
-  await context.clearCookies()
   await signIn(page, email)
   await expect(page).toHaveURL(/\/dashboard$/)
 

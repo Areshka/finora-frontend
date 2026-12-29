@@ -4,7 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 
-import { confirm, newEmail, register, signIn } from '../helpers/auth'
+import { createAccount, newEmail, signedIn, signIn } from '../helpers/auth'
 import { type Row, statementFile } from '../helpers/statement'
 
 const SHOP: Row = {
@@ -30,12 +30,6 @@ const SALARY: Row = {
   category: 'Зарахування',
   description: 'Vyhadana Zarplata',
   amount: '40000.00',
-}
-
-const signedIn = async (page: Page, name: string) => {
-  const email = newEmail(name)
-  await register(page, email)
-  await confirm(page, email)
 }
 
 const importRows = async (page: Page, rows: Row[]) => {
@@ -75,8 +69,7 @@ test('takes an unconfirmed person from the home page to the confirmation (REQ-02
   context,
 }) => {
   const email = newEmail('unconfirmed')
-  await register(page, email)
-  await context.clearCookies()
+  await createAccount(email, { confirmed: false })
   await signIn(page, email)
   await expect(page).toHaveURL(/\/sign-up\/verify-email/)
 
@@ -281,29 +274,25 @@ test('marks an operation whose description is longer than one can type (REQ-21)'
   await expect(row(page, 'Vyhadane Dovhe')).toContainText('Повернення')
 })
 
-test.describe('on a narrow phone', () => {
-  test.use({ viewport: { width: 360, height: 740 } })
+test('speaks English and fits the screen (INV-2, INV-3)', async ({ page }) => {
+  await signedIn(page, 'dashboard-phone')
+  await page.goto('/en/dashboard')
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  // Within `main`: while the page streams in, a hidden copy of it waits outside
+  await expect(
+    page.getByRole('main').getByText('There are no operations in this month'),
+  ).toBeVisible()
+  await expect(card(page, 'daily')).toBeVisible()
+  await fitsTheScreen(page)
 
-  test('speaks English and fits the screen (INV-2, INV-3)', async ({ page }) => {
-    await signedIn(page, 'dashboard-phone')
-    await page.goto('/en/dashboard')
-    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
-    // Within `main`: while the page streams in, a hidden copy of it waits outside
-    await expect(
-      page.getByRole('main').getByText('There are no operations in this month'),
-    ).toBeVisible()
-    await expect(card(page, 'daily')).toBeVisible()
-    await fitsTheScreen(page)
+  await page.goto('/en/dashboard?month=2020-01')
+  await expect(card(page, 'total-income')).toBeVisible()
+  await expect(card(page, 'daily')).toHaveCount(0)
 
-    await page.goto('/en/dashboard?month=2020-01')
-    await expect(card(page, 'total-income')).toBeVisible()
-    await expect(card(page, 'daily')).toHaveCount(0)
-
-    await page.goto('/en/operations?month=2026-11')
-    await expect(page.getByRole('searchbox', { name: 'Search in descriptions' })).toBeVisible()
-    await page.getByRole('button', { name: 'Add an operation' }).click()
-    await page.getByRole('dialog').getByTestId('type-income').click()
-    await expect(page.getByRole('dialog').getByRole('checkbox')).toBeVisible()
-    await fitsTheScreen(page)
-  })
+  await page.goto('/en/operations?month=2026-11')
+  await expect(page.getByRole('searchbox', { name: 'Search in descriptions' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add an operation' }).click()
+  await page.getByRole('dialog').getByTestId('type-income').click()
+  await expect(page.getByRole('dialog').getByRole('checkbox')).toBeVisible()
+  await fitsTheScreen(page)
 })

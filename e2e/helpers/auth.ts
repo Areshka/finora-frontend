@@ -1,4 +1,7 @@
-/** Accounts for the browser tests, made through the screens. Emails are read from Mailpit. */
+/**
+ * Accounts for the browser tests, made through the API, or through the screens where the screens
+ * are what is tested. Emails are read from Mailpit.
+ */
 import { randomUUID } from 'crypto'
 import { existsSync } from 'fs'
 
@@ -70,6 +73,55 @@ const COOKIE = 'next-auth.session-token'
 if (existsSync('.env')) process.loadEnvFile('.env')
 
 const secret = process.env.NEXTAUTH_SECRET ?? ''
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'
+
+interface Tokens {
+  accessToken: string
+  refreshToken: string
+}
+
+const callAuth = async (path: string, body: object, accessToken?: string): Promise<Tokens> => {
+  const response = await fetch(`${API_URL}/api/v1/auth/${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    body: JSON.stringify(body),
+  })
+  expect(response.ok, `${path}: ${response.status}`).toBe(true)
+
+  return (await response.json()) as Tokens
+}
+
+/** A new account with `PASSWORD`, made without opening a screen. No browser is signed in. */
+export const createAccount = async (email: string, { confirmed = true } = {}) => {
+  const tokens = await callAuth('sign-up', {
+    email,
+    password: PASSWORD,
+    confirmPassword: PASSWORD,
+    terms: true,
+  })
+  if (!confirmed) return tokens
+
+  return callAuth('verify-email', { code: (await latestMail(email)).code }, tokens.accessToken)
+}
+
+/** Creates an account and signs the browser in to it, the way the web app does after sign-up. */
+export const signedIn = async (page: Page, name: string, options?: { confirmed?: boolean }) => {
+  const email = newEmail(name)
+  const { accessToken, refreshToken } = await createAccount(email, options)
+  // The request context of the browser, so the cookie of the session lands in the browser
+  const { request } = page.context()
+  const { csrfToken } = (await (await request.get('/api/auth/csrf')).json()) as {
+    csrfToken: string
+  }
+  await request.post('/api/auth/callback/credentials', {
+    form: { csrfToken, token: accessToken, refreshToken, json: 'true' },
+  })
+
+  return email
+}
 
 /** The web app keeps both tokens in its encrypted cookie. */
 export const readSession = async (context: BrowserContext): Promise<JWT> => {
