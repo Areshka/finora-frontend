@@ -5,7 +5,15 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 
-import { confirm, hasSession, newEmail, PASSWORD, register, signIn, signOut } from '../helpers/auth'
+import {
+  confirm,
+  hasSession,
+  newEmail,
+  PASSWORD,
+  register,
+  signedIn,
+  signIn,
+} from '../helpers/auth'
 import { fakeGoogleIssuer } from '../helpers/google-setup'
 
 const PROFILE = '/account/my-account'
@@ -35,9 +43,7 @@ const noHorizontalScroll = async (page: Page) =>
 
 /** A confirmed account that is signed in. */
 const account = async (page: Page, name: string) => {
-  const email = newEmail(name)
-  await register(page, email)
-  await confirm(page, email)
+  const email = await signedIn(page, name)
   await page.goto(PROFILE)
   await expect(firstName(page)).toBeVisible()
 
@@ -233,10 +239,7 @@ test('deletes the account only with the word and the password, and the email sig
 })
 
 test('is translated and has no horizontal scroll on a phone (INV-2, INV-3)', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  const email = newEmail('phone')
-  await register(page, email)
-  await confirm(page, email)
+  await signedIn(page, 'phone')
 
   await page.goto(`/en${PROFILE}`)
   await expect(content(page).getByRole('heading', { name: 'My Account' })).toBeVisible()
@@ -252,7 +255,7 @@ test('is translated and has no horizontal scroll on a phone (INV-2, INV-3)', asy
   await expect
     .poll(async () => {
       const box = await dialog.boundingBox()
-      return box!.x >= 0 && box!.x + box!.width <= 375
+      return box!.x >= 0 && box!.x + box!.width <= page.viewportSize()!.width
     })
     .toBe(true)
 

@@ -8,7 +8,7 @@ import { X } from 'lucide-react'
 import React from 'react'
 
 const toastVariants = cva(
-  'w-[376px] ps-6 pe-8 py-6 relative rounded-theme-md border border-solid shadow-[0px_0px_2px_0px_rgba(199,207,216,0.70)] shadow-[0px_12px_24px_-4px_rgba(145,158,171,0.15)] flex flex-col justify-start items-start gap-2.5 overflow-hidden',
+  'w-[376px] max-w-[calc(100vw-2rem)] ps-6 pe-8 py-6 relative rounded-theme-md border border-solid shadow-[0px_0px_2px_0px_rgba(199,207,216,0.70)] shadow-[0px_12px_24px_-4px_rgba(145,158,171,0.15)] flex flex-col justify-start items-start gap-2.5 overflow-hidden',
   {
     variants: {
       variant: {

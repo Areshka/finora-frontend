@@ -5,13 +5,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import {
-  confirm,
+  createAccount,
   enterCode,
   expireAccessToken,
   hasSession,
   latestMail,
   newEmail,
-  register,
+  signedIn,
   signIn,
   signOut,
 } from '../helpers/auth'
@@ -36,9 +36,7 @@ test('sets a new password with an emailed code, and signs out the other browser 
   page,
   browser,
 }) => {
-  const email = newEmail('forgot')
-  await register(page, email)
-  await confirm(page, email)
+  const email = await signedIn(page, 'forgot')
   await signOut(page)
 
   const otherContext = await browser.newContext()
@@ -92,9 +90,7 @@ test('speaks English, and answers an unknown email like any other (REQ-17, INV-2
 
 test('sends the English email and finishes in English (INV-2)', async ({ page, context }) => {
   const email = newEmail('forgot-en')
-  await register(page, email)
-  await confirm(page, email)
-  await context.clearCookies()
+  await createAccount(email)
 
   await page.goto('/en/forgot-password')
   await askForCode(page, email)

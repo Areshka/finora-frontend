@@ -569,6 +569,20 @@ export interface components {
             /** @description A number in the palette of the web app */
             color: number;
         };
+        DeleteCategoryConflictResponse: {
+            timestamp: string;
+            path: string;
+            statusCode: number;
+            requestId?: string;
+            /** @description Message to show to the user */
+            error?: string;
+            /** @description Messages per request field, sent instead of `error` */
+            errors?: {
+                [key: string]: string[];
+            };
+            /** @description How many operations it holds; left out when it changed meanwhile */
+            operations?: number;
+        };
         ImportPreviewResponse: {
             operations: {
                 /** @description Wall-clock time of the statement, without a time zone */
@@ -1593,7 +1607,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["DeleteCategoryConflictResponse"];
                 };
             };
             422: {

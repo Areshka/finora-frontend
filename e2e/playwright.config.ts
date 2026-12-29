@@ -29,7 +29,7 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
-  /** Chromium only, on a computer and on a phone. */
+  /** Chromium only, on a computer and on a phone as narrow as we support. */
   projects: [
     {
       name: 'chromium',
@@ -37,7 +37,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
-      use: { ...devices['Pixel 5'] },
+      use: { ...devices['Pixel 5'], viewport: { width: 360, height: 740 } },
     },
   ],
 })
